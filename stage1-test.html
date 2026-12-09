@@ -115,7 +115,7 @@ const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){retu
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let cfg=ld(K_CFG,{url:'',key:'',email:''}),ses=ld(K_SES,null),me=null;
+let cfg=ld(K_CFG,{url:'',key:'',email:''}),ses=ld(K_SES,null),me=null,lastErr='';
 const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
 const base=()=>cfg.url.trim().replace(/\/+$/,'');
 function cloud(s,t){const c=$('cloud');c.className=s;c.title='Cloud: '+(t||s)}
@@ -167,19 +167,20 @@ async function loadMe(){
   try{
     cloud('sync','Loading');
     const p=await sel('profiles?select=*&user_id=eq.'+ses.uid);
-    if(!p.ok)throw new Error(p.err);
+    if(!p.ok)throw new Error('profiles: '+p.err+' ('+p.status+')');
     const uv=await sel('user_vehicles?select=vehicle_id&user_id=eq.'+ses.uid);
     const rg=await sel('report_grants?select=vehicle_id&user_id=eq.'+ses.uid);
-    const pr=p.data[0]||null;
+    if(!uv.ok)throw new Error('user_vehicles: '+uv.err);if(!rg.ok)throw new Error('report_grants: '+rg.err);
+    const pr=p.data[0]||null;lastErr='';
     me={email:ses.email,uid:ses.uid,role:pr&&pr.active?pr.role:null,name:pr?pr.full_name:'',active:pr?pr.active:false,
         vehicles:(uv.data||[]).map(x=>x.vehicle_id),reports:(rg.data||[]).map(x=>x.vehicle_id)};
     cloud('ok','Logged in');
-  }catch(e){cloud(e.message==='Login needed'?'login':'err',e.message);me=null}
+  }catch(e){cloud(e.message==='Login needed'?'login':'err',e.message);me=null;lastErr=e.message}
   showMe();
 }
 function showMe(){
   const k=$('me');
-  if(!me){k.innerHTML='<span>Status</span><span>Not logged in</span>';$('meUr').textContent='';document.querySelectorAll('.adm').forEach(e=>e.classList.add('hide'));return}
+  if(!me){k.innerHTML=ses&&lastErr?'<span>Status</span><span class="fail">Logged in, but reading failed:</span><span>Error</span><span class="fail">'+esc(lastErr)+'</span>':'<span>Status</span><span>Not logged in</span>';$('meUr').textContent='';document.querySelectorAll('.adm').forEach(e=>e.classList.add('hide'));return}
   k.innerHTML=[['Email',me.email],['Name',me.name||'—'],['Role',me.role||'NONE (no access)'],['Active',me.active?'Yes':'No'],
     ['Vehicles',me.role==='driver'?(me.vehicles.join(', ')||'— none —'):(me.role?'All':'—')],['Report View',me.role==='admin'?'All':(me.reports.join(', ')||'—')]]
     .map(([a,b])=>`<span>${a}</span><span class="num">${esc(b)}</span>`).join('');
