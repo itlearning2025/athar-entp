@@ -77,7 +77,8 @@ main{max-width:1280px;margin:auto;padding:8px;display:grid;gap:8px}
 .card{background:#fff;border:1px solid #d5d9d9;padding:10px 12px}
 .card h3{margin:-10px -12px 10px;padding:5px 10px;background:#232f3e;color:#fff;font:700 15px Arial,sans-serif;display:flex;align-items:center;gap:6px}
 .card h3 .sp{flex:1}
-.ph{border:2px dashed #c8cccc;padding:14px;text-align:center;color:#555}
+.phbox{border:2px dashed #c8cccc;padding:14px;text-align:center;color:#555}
+.amt{direction:ltr;unicode-bidi:isolate;display:inline-block}
 .vchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;justify-content:center}
 .vchips span{border:1px solid #0f5132;padding:2px 8px;font:700 14px Arial,sans-serif;color:#0f5132;direction:ltr}
 .kv{display:grid;grid-template-columns:130px 1fr;gap:3px 8px;font-size:14px}.kv>span:nth-child(odd){color:#555}
@@ -93,6 +94,74 @@ main{max-width:1280px;margin:auto;padding:8px;display:grid;gap:8px}
 .lrow .w .sp{flex:1}
 #toast{position:fixed;left:8px;right:8px;bottom:12px;z-index:60;background:#111;color:#fff;padding:9px 12px;font:14px Arial,sans-serif;display:none;text-align:center}
 .ver{font:12px Arial,sans-serif;color:#666;margin-top:8px}
+/* ---------- ledger (copied from the old app, namespaced .lg) ---------- */
+.lg{padding:0!important;border:0!important;background:transparent!important}
+.lg .lgh{background:#232f3e;color:#fff;font:700 15px Arial,sans-serif;padding:5px 10px;display:flex;align-items:center;gap:6px}
+.lg .sheet{border:1px solid #d5d9d9;background:#fff;box-shadow:0 1px 3px #0002}
+.lg .r{display:grid;direction:rtl;border-bottom:1px solid #d5d9d9}
+.lg .r.t{grid-template-columns:62px 1fr 62px 1fr}.lg .r.o{grid-template-columns:62px 1fr}.lg .r.t2{grid-template-columns:62px 1fr 106px 1fr}
+.lg .c{position:relative;min-width:0;min-height:36px;display:flex;align-items:center;justify-content:center;border-left:1px solid #d5d9d9;font-size:16px}
+.lg .c:last-child{border-left:0}
+.lg .c:focus-within{box-shadow:inset 0 0 0 2px #e77600;z-index:1}
+.lg .l{background:#f0f2f2;font:16px/1.9 Mehr,serif;text-align:center;padding:2px}
+.lg .c input,.lg .c textarea{width:100%;height:100%;min-height:34px;border:0;background:transparent;font-size:16px;text-align:center;outline:0;padding:0 4px;color:#0050ff}
+.lg .n,.lg .n input{font-family:Calibri,Carlito,Arial,sans-serif;direction:ltr;font-weight:600}
+.lg .pv{font:700 15px Calibri,Carlito,Arial,sans-serif;color:#0050ff}.lg .pv:empty::before{content:attr(data-ph);color:#9aa;font-weight:400}
+.lg .pick input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0}
+.lg .xb{display:none;position:absolute;left:2px;top:50%;margin-top:-10px;width:20px;height:20px;border:0;background:#fde8e8;color:#b12704;font:700 15px/1 Arial;padding:0;z-index:2}
+.lg .tcell{cursor:pointer}.lg .dim{opacity:.45}
+.lg textarea{font:17px/2 Mehr,serif!important;direction:rtl;text-align:right!important;padding:3px 8px!important;resize:none;field-sizing:content;min-height:72px!important}
+.lg .auto{display:flex;align-items:center;gap:3px;margin-top:2px;padding:1px 6px;font:700 11px Arial,sans-serif;border:1px solid #adb1b8;background:#fff;color:#007185}
+.lg .bal{background:#fff8e7;font:700 18px Calibri,Carlito,Arial,sans-serif;color:#0050ff}
+.lg .dd .vl{unicode-bidi:plaintext;display:block;width:100%;padding:3px 14px 3px 4px;text-align:center;font:16px/1.9 Mehr,serif;color:#0050ff;cursor:pointer;direction:rtl;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;position:relative}
+.lg .dd.n .vl{font:600 15px/1.9 Calibri,Carlito,Arial,sans-serif;direction:ltr}
+.lg .dd .vl::after{content:'';position:absolute;left:4px;top:50%;margin-top:-1px;border:4px solid transparent;border-top-color:#555}
+.lg .dd .vl.ph{color:#999}.lg .l.dd .vl{color:#0f1111}.lg .w .vl{text-align:right;padding-right:8px}
+.lg .pn{position:absolute;top:100%;left:0;right:0;z-index:30;background:#fff;border:1px solid #888;box-shadow:0 4px 14px #0005;direction:rtl;font-size:15px;overflow:hidden;min-width:150px}
+.lg .ls{max-height:180px;overflow:auto}
+.lg .it{padding:2px 8px;font:16px/1.9 Mehr,serif;border-bottom:1px solid #eee;cursor:pointer;text-align:right;color:#0050ff}
+.lg .n .it,.lg .it.en{font:600 15px/1.9 Calibri,Carlito,Arial,sans-serif;text-align:center;direction:ltr}
+.lg .it.on{background:#fff3d6;font-weight:700}.lg .it.em{color:#999;text-align:center}
+.lg .tb,.lg .fm{display:flex;flex-wrap:wrap;gap:3px;padding:3px;background:#f0f2f2;border-top:1px solid #d5d9d9;direction:ltr}
+.lg .tb button,.lg .fm button{flex:1;display:flex;align-items:center;justify-content:center;gap:3px;padding:5px 2px;border:1px solid #adb1b8;background:#fff;font:700 13px Arial,sans-serif;color:#0f1111}
+.lg .nr .tb b{display:none}
+.lg .fm input{flex:1 1 100%;min-width:0;border:1px solid #888;padding:3px 6px;font:16px Mehr,serif;text-align:right;direction:rtl;color:#0050ff}
+.lg .fm span{flex:1 1 100%;font:14px Mehr,serif;direction:rtl;text-align:right}
+.lg .fm .k{background:#ffd814;border-color:#fcd200}.lg .fm .k.rd{background:#b12704;color:#fff;border-color:#b12704}
+.lg .ab{display:grid;grid-template-columns:auto 1fr auto;gap:5px;padding:6px;direction:ltr;align-items:center}
+.lg .ab button{height:33px;padding:0 9px;font:700 13px Arial,sans-serif;border:1px solid #adb1b8;background:#fff;color:#0f1111;display:flex;align-items:center;gap:5px}
+.lg .ab .save{background:#32cd32;border-color:#28a428;color:#06290a}.lg .ab .clr{background:#ffa41c;border-color:#ff8f00}
+.lg #stat{height:26px;border:1px solid #d5d9d9;background:#f0f2f2;padding:0 6px;font:11px Arial,sans-serif;display:flex;align-items:center;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.lg #stat:empty::before{content:'Status';color:#999}.lg #stat.ok{color:#067d62;font-weight:700}.lg #stat.err{color:#b12704;font-weight:700}
+.lg .dcard{background:#fff;border:1px solid #d5d9d9;padding:6px}
+.lg .tw{overflow:auto;max-height:78vh}
+.lg table{border-collapse:collapse;width:100%;min-width:640px;font-size:13px;direction:rtl;color:#000}
+.lg th,.lg td{border:1px solid #4a7bd6;color:#000;text-align:center}
+.lg th{background:#dbe7f7;padding:4px;position:sticky;font-family:Calibri,Carlito,Arial,sans-serif;white-space:nowrap;z-index:2}
+.lg .hd th{top:40px}.lg .hd th[data-s]{cursor:pointer}.lg .hd th.su{color:#0050ff}.lg .hd th.sd{color:#e00000}.lg .hd th.dtl{min-width:190px}
+.lg .tot th{top:0;height:40px;border:0;background:#fff;font-size:14px;direction:ltr}
+.lg .tot th.rt{text-align:right}
+.lg .tw2{display:flex;align-items:center;gap:5px;direction:ltr}
+.lg .tw2 button{display:flex;align-items:center;gap:4px;padding:5px 7px;font:700 13px Arial,sans-serif;white-space:nowrap;border:1px solid;flex:none}
+.lg .bd{background:#800000;color:#fff;border-color:#800000!important}.lg .bb{background:#fff;color:#444;border-color:#adb1b8!important}
+.lg .tw2 input{flex:1 1 0;min-width:60px;padding:5px;border:1px solid #4a7bd6;font:15px Mehr,serif;color:#800000}
+.lg .fb{border:1px solid #adb1b8;background:#fff;padding:4px 5px}.lg .fb.on{background:#ffd814!important}
+.lg td{padding:4px 5px;font-family:Calibri,Carlito,Arial,sans-serif;vertical-align:middle}
+.lg td.u{font:15px/1.9 Mehr,serif}.lg td.zm{color:#0050ff}.lg td.dt{text-align:right}.lg td.e{direction:ltr;white-space:nowrap}
+.lg .tic{margin-top:2px}.lg .tic button{border:0;background:none;padding:0 4px;font-size:15px;line-height:1}
+.lg table:not(.all) .lc{display:none}.lg table.all{min-width:740px}.lg.ro .bd,.lg.ro .tic,.lg.ro .adm{display:none!important}
+.lg .more{display:block;margin:6px auto;padding:6px 14px;border:1px solid #adb1b8;background:#fff;font:700 13px Arial,sans-serif}
+.lg .ns{color:#e47911;font-size:12px}
+.mo{position:fixed;inset:0;background:#0007;display:flex;align-items:center;justify-content:center;z-index:100}
+.mx{background:#fff;border:1px solid #888;width:min(300px,86vw);padding:14px;box-shadow:0 6px 20px #0006}
+.mx p{margin:0 0 12px;font:15px/1.5 Arial,sans-serif;white-space:pre-wrap}
+.mx .bt{display:flex;justify-content:flex-end;gap:8px}.mx .bt button{padding:7px 18px;border:1px solid #adb1b8;background:#fff;font:700 13px Arial,sans-serif}
+.mx .b1{background:#ffd814!important;border-color:#fcd200!important}
+.mx .mi{display:block;width:100%;margin:0 0 12px;padding:7px;border:1px solid #4a7bd6;font:15px Arial,sans-serif;height:auto}.mx label{display:block;font:700 12px Arial,sans-serif;margin:4px 0 2px}
+.ck{width:auto!important;text-align:center}.cd{font:700 38px Arial,sans-serif;margin-bottom:6px;color:#888}.cd b{cursor:pointer;padding:0 6px}.cd b.on{color:#0050ff;background:#e8f0fe}.ck svg{touch-action:none;display:block;margin:0 auto 10px}.ck .bt{justify-content:center}
+.mx.fl{width:min(170px,46vw);max-height:70vh;overflow:auto;padding:4px 0}.mx.fl .it{padding:2px 8px;font:16px/1.9 Mehr,serif;border-bottom:1px solid #eee;cursor:pointer;text-align:center;color:#0050ff}.mx.fl .it.on{background:#fff3d6}
+.rbr{display:grid;grid-template-columns:1fr auto;gap:4px 8px;border:1px solid #d5d9d9;padding:6px;margin:6px 0;font-size:13px}
+.rbr .u{font:14px/1.8 Mehr,serif;direction:rtl;text-align:right}
 </style>
 </head>
 <body>
@@ -142,8 +211,32 @@ main{max-width:1280px;margin:auto;padding:8px;display:grid;gap:8px}
   </div>
   <div id="banner" class="hide"><span style="flex:1">🆕 A new version of the app is ready.</span><button class="b g" onclick="location.reload()">🔄 Reload</button></div>
   <main id="main">
-    <section class="card" id="pForm"></section>
-    <section class="card" id="pData"></section>
+    <section class="card hide" id="vForm"></section>
+    <section class="card hide" id="vData"></section>
+    <section class="card lg hide" id="lForm">
+      <div class="lgh" id="lfTitle">✏️ Entry Form</div>
+      <div class="sheet">
+        <div class="r t"><div class="c l">تاریخ</div><div class="c pick n"><span id="dt" class="pv" data-ph="Date"></span><input type="date" id="f-date"></div><div class="c l">وقت</div><div class="c n tcell" id="tcell"><span id="tt" class="pv" data-ph="Time"></span><input type="hidden" id="f-time"></div></div>
+        <div class="r t"><div class="c l">زمرہ</div><div class="c dd" id="f-cat" data-k="cat"></div><div class="c l">بیلنس</div><div class="c bal num" id="bal">0</div></div>
+        <div class="r o"><div class="c l" id="lblEnt">کسٹمر</div><div class="c dd w" id="f-ent" data-k="ent" data-ph="—"></div></div>
+        <div class="r o"><div class="c l">معاملہ</div><div class="c dd w" id="f-st" data-k="st" data-ph="—"></div></div>
+        <div class="r t2"><div class="c l">گاڑی نمبر</div><div class="c dd n" id="f-veh" data-k="veh" data-ph="—"></div><div class="c l dd" id="f-stage" data-k="stage" data-ph="تاریخ"></div><div class="c pick n" id="crd"><span id="rt" class="pv" data-ph="Date"></span><input type="date" id="f-rd"><button class="xb" id="rx">×</button></div></div>
+        <div class="r t"><div class="c l">بذریعہ</div><div class="c dd" id="f-mode" data-k="mode" data-ph="—"></div><div class="c l">چیک نمبر</div><div class="c n"><input id="f-chk" autocomplete="off"></div></div>
+        <div class="r t"><div class="c l">وصولی</div><div class="c n"><input id="f-cr" inputmode="decimal"></div><div class="c l">ادائیگی</div><div class="c n"><input id="f-db" inputmode="decimal"></div></div>
+        <div class="r o"><div class="c l" style="flex-direction:column">تفصیل<button class="auto" id="bAuto"><svg width="11" height="11" viewBox="0 0 12 12"><path d="M10 6a4 4 0 1 1-1.2-2.8M10 1.5v2.5H7.5" stroke="#007185" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>Auto</button></div><div class="c"><textarea id="f-desc" rows="3"></textarea></div></div>
+        <div class="ab"><button class="clr" id="bClr"><svg width="13" height="13" viewBox="0 0 12 12"><path d="M1.5 8l4-5.5L10.5 6 7 10.5H3.5z" fill="#1e6bd6" stroke="#0b3d91" stroke-width="1" stroke-linejoin="round"/></svg><span id="clrt">Clear</span></button><div id="stat"></div><button class="save" id="bSave"><svg width="13" height="13" viewBox="0 0 12 12"><path d="M2 6.5l3 3L10.5 3" stroke="#0b6b1d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>Save</button></div>
+      </div>
+    </section>
+    <section class="card lg hide" id="lData">
+      <div class="lgh" id="ldTitle">📋 Data</div>
+      <div class="dcard"><div class="tw"><table id="tbl"><thead>
+        <tr class="tot"><th id="tc"></th><th class="rt"><button class="fb" id="dbtn" title="Date range"><svg width="12" height="12" viewBox="0 0 12 12"><rect x="1.5" y="2.5" width="9" height="8" fill="#fff" stroke="#0b4fcf" stroke-width="1.2"/><path d="M1.5 5h9" stroke="#0b4fcf" stroke-width="1.2"/><path d="M4 1v2.5M8 1v2.5" stroke="#e47911" stroke-width="1.4" stroke-linecap="round"/></svg></button></th>
+        <th class="lc"></th><th colspan="3"><div class="tw2"><button class="bd" id="bDelAll">🗑️ Delete All</button><button class="bb adm" id="bBin">♻️ Recycle Bin</button><input id="q" placeholder="Search"><button class="fb" id="fbtn" title="Filter Zmra"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M1 2h10L7 6.5V10L5 11V6.5z" fill="#e47911"/></svg></button></div></th>
+        <th id="tp"></th><th id="tr"></th><th id="tb2"></th></tr>
+        <tr class="hd"><th id="h-id" data-s="id">#</th><th id="h-date" data-s="date">Date</th><th class="lc">Ledger</th><th id="h-cat" data-s="cat">Zmra</th><th class="dtl">Details</th><th id="h-chk" data-s="chk">Chk/Ref</th><th>Paid</th><th>Rcvd</th><th>Balance</th></tr></thead><tbody id="tb"></tbody></table>
+        <button class="more hide" id="bMore">Show more</button></div></div>
+    </section>
+
   </main>
 </div>
 
@@ -152,13 +245,15 @@ main{max-width:1280px;margin:auto;padding:8px;display:grid;gap:8px}
   <h2>☁ Cloud<button class="x" data-close="cp">✕</button></h2>
   <div class="kv" id="cpInfo"></div>
   <div class="btns">
-    <button class="b" id="bRef">🔄 Refresh Now</button>
+    <button class="b" id="bRef">🔄 Sync Now</button>
+    <button class="b w" id="bFull">⬇️ Re-download All</button>
     <button class="b w" id="bUpd">⬆️ Check Update</button>
     <button class="b r" id="bOut">🚪 Log Out</button>
     <button class="b w hide" id="bMng">📒 Manage Ledgers</button>
     <button class="b w hide" id="bMv">🚛 Manage Vehicles</button>
   </div>
   <div class="msg" id="mCp"></div>
+  <div id="cpFail"></div>
   <div class="ver" id="ver"></div>
 </div></div>
 
@@ -196,7 +291,7 @@ main{max-width:1280px;margin:auto;padding:8px;display:grid;gap:8px}
 
 <script>
 'use strict';
-const BUILD='s2-2026-12-10b';
+const BUILD='s3-2026-12-10a';
 /* =====================================================================
    0. helpers
    ===================================================================== */
@@ -209,7 +304,7 @@ const TZ='Asia/Karachi';
 const nowPK=()=>new Date().toLocaleString('en-GB',{timeZone:TZ,day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).replace(/\//g,'-').replace(',','');
 /* amounts: thousands separators, red with minus sign when negative (used by all later stages) */
 const F=x=>{x=Math.round((Number(x)||0)*100)/100;const[i,d]=Math.abs(x).toString().split('.');return(x<0?'-':'')+i.replace(/\B(?=(\d{3})+(?!\d))/g,',')+(d?'.'+(d+'0').slice(0,2):'')};
-const nf=x=>`<span class="num${(Number(x)||0)<0?' neg':''}">${F(x)}</span>`;
+const nf=x=>`<span class="num amt${(Number(x)||0)<0?' neg':''}">${F(x)}</span>`;
 /* date shown exactly like the current app: dd-mm-yy (stored as yyyy-mm-dd) */
 const fd=(i,sh)=>{if(!i)return'';const[y,m,d]=String(i).slice(0,10).split('-');return sh?`${d}-${m}`:`${d}-${m}-${y.slice(2)}`};
 
@@ -217,12 +312,15 @@ const fd=(i,sh)=>{if(!i)return'';const[y,m,d]=String(i).slice(0,10).split('-');r
    1. local database (IndexedDB) — works offline
    ===================================================================== */
 const DB=(()=>{let d;
-  const open=()=>d?Promise.resolve(d):new Promise((ok,no)=>{const r=indexedDB.open('athar2',1);
-    r.onupgradeneeded=()=>{const x=r.result;
-      x.createObjectStore('kv',{keyPath:'k'});
-      ['ledgers','vehicles','vouchers','entries','money_items'].forEach(s=>x.createObjectStore(s,{keyPath:s==='ledgers'||s==='vehicles'?'id':'id'}));
-      x.createObjectStore('list_items',{keyPath:['list_key','value']});
-      x.createObjectStore('outbox',{keyPath:'n',autoIncrement:true})};
+  const open=()=>d?Promise.resolve(d):new Promise((ok,no)=>{const r=indexedDB.open('athar2',2);
+    r.onupgradeneeded=e=>{const x=r.result;
+      if(e.oldVersion<1){
+        x.createObjectStore('kv',{keyPath:'k'});
+        ['ledgers','vehicles','vouchers','entries','money_items'].forEach(s=>x.createObjectStore(s,{keyPath:'id'}));
+        x.createObjectStore('list_items',{keyPath:['list_key','value']});
+      }
+      if(x.objectStoreNames.contains('outbox'))x.deleteObjectStore('outbox');
+      x.createObjectStore('outbox',{keyPath:'k'})};
     r.onsuccess=()=>ok(d=r.result);r.onerror=()=>no(r.error)});
   const run=(s,m,f)=>open().then(db=>new Promise((ok,no)=>{const t=db.transaction(s,m);let out;Promise.resolve(f(t.objectStore(s))).then(v=>out=v);t.oncomplete=()=>ok(out);t.onerror=()=>no(t.error)}));
   const req=q=>new Promise((ok,no)=>{q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
@@ -231,6 +329,10 @@ const DB=(()=>{let d;
     set:(k,v)=>run('kv','readwrite',s=>{s.put({k,v})}),
     all:(st)=>run(st,'readonly',s=>req(s.getAll())),
     replace:(st,rows)=>run(st,'readwrite',s=>{s.clear();rows.forEach(r=>s.put(r))}),
+    put:(st,row)=>run(st,'readwrite',s=>{s.put(row)}),
+    putMany:(st,rows)=>run(st,'readwrite',s=>{rows.forEach(r=>s.put(r))}),
+    del:(st,key)=>run(st,'readwrite',s=>{s.delete(key)}),
+    delMany:(st,keys)=>keys.length?run(st,'readwrite',s=>{keys.forEach(k=>s.delete(k))}):Promise.resolve(),
     wipe:()=>open().then(db=>Promise.all([...db.objectStoreNames].map(n=>run(n,'readwrite',s=>{s.clear()}))))
   }})();
 
@@ -298,6 +400,7 @@ async function loadCache(){
   ME=await DB.get('me')||null;SETTINGS=await DB.get('settings')||{};lastRef=await DB.get('lastRef')||'';
   LEDGERS=(await DB.all('ledgers')).sort((a,b)=>a.sort-b.sort||a.id.localeCompare(b.id));
   VEHICLES=(await DB.all('vehicles')).sort((a,b)=>a.sort-b.sort||a.id.localeCompare(b.id));
+  await loadLocal();
 }
 async function refresh(manual){
   if(!navigator.onLine){cloud('offline','Offline — showing saved data');return false}
@@ -376,29 +479,21 @@ function render(){
   $('rchip').textContent=ME.role;
   document.querySelector('meta[name=theme-color]').content='#131921';
   // panels
-  const two=canForm&&innerWidth>=900;
+  const two=canForm&&innerWidth>=900,isL=UI.mode==='l';
   $('main').classList.toggle('two',canForm);
-  $('pForm').classList.toggle('hide',!canForm||(!two&&UI.view!=='form'));
-  $('pData').classList.toggle('hide',!two&&UI.view!=='data');
-  drawPanels(L,canForm);
+  ['vForm','vData','lForm','lData'].forEach(i=>$(i).classList.add('hide'));
+  if(canForm&&(two||UI.view==='form'))$(isL?'lForm':'vForm').classList.remove('hide');
+  if(!canForm||two||UI.view==='data')$(isL?'lData':'vData').classList.remove('hide');
+  if(isL)lShow();else drawVoucherPh();
 }
 function myVehicles(){return VEHICLES.filter(v=>v.active&&(ME.role!=='driver'||ME.vehicles.includes(v.id)))}
-function drawPanels(L,canForm){
-  if(UI.mode==='v'){
-    $('pForm').innerHTML=`<h3>✏️ New Voucher<span class="sp"></span></h3>
-      <div class="ph"><div class="ur" style="font-size:17px">یہاں نیا واؤچر فارم آئے گا (مرحلہ 5)۔ آپ ان گاڑیوں کے واؤچر بنا سکیں گے:</div>
-      <div class="vchips">${myVehicles().map(v=>`<span>${esc(v.id)}</span>`).join('')||'<span>—</span>'}</div>
-      ${CAP().admin?'<div class="btns" style="justify-content:center"><button class="b w" onclick="openVd()">🚛 Manage Vehicles</button></div>':''}</div>`;
-    $('pData').innerHTML=`<h3>📋 Saved Vouchers<span class="sp"></span></h3>
-      <div class="ph"><div class="ur" style="font-size:17px">${ME.role==='driver'?'یہاں صرف آپ کی گاڑی کے واؤچر نظر آئیں گے':'یہاں تمام گاڑیوں کے محفوظ واؤچر نظر آئیں گے'} (مرحلہ 3 اور 5)۔</div></div>`;
-  }else{
-    const ro=UI.ledger==='all';
-    $('pForm').innerHTML=`<h3>✏️ ${esc(L?L.short||L.name:'')} — Entry Form</h3>
-      <div class="ph"><div class="ur" style="font-size:17px">یہاں&nbsp;<bdi>${esc(L?L.name:'')}</bdi>&nbsp;کا اندراج فارم آئے گا (مرحلہ 4)۔</div></div>`;
-    $('pData').innerHTML=`<h3>📋 ${esc(L?L.name:'')}${ro?' — merged by date + time':''}</h3>
-      <div class="ph"><div class="ur" style="font-size:17px">${ro?'یہاں تمام لیجرز کی انٹریاں تاریخ اور وقت کے حساب سے ایک ساتھ نظر آئیں گی؛ یہاں کچھ بدلا نہیں جا سکتا':'یہاں&nbsp;<bdi>'+esc(L?L.name:'')+'</bdi>&nbsp;کی انٹریاں اور بیلنس نظر آئیں گے'} (مرحلہ 3 اور 4)۔</div>
-      <div style="margin-top:8px">Balance sample: ${nf(125000)} &nbsp; ${nf(-1250)}</div></div>`;
-  }
+function drawVoucherPh(){
+  $('vForm').innerHTML=`<h3>✏️ New Voucher<span class="sp"></span></h3>
+    <div class="phbox"><div class="ur" style="font-size:17px">یہاں نیا واؤچر فارم آئے گا (مرحلہ 5)۔ آپ ان گاڑیوں کے واؤچر بنا سکیں گے:</div>
+    <div class="vchips">${myVehicles().map(v=>`<span>${esc(v.id)}</span>`).join('')||'<span>—</span>'}</div>
+    ${CAP().admin?'<div class="btns" style="justify-content:center"><button class="b w" onclick="openVd()">🚛 Manage Vehicles</button></div>':''}</div>`;
+  $('vData').innerHTML=`<h3>📋 Saved Vouchers<span class="sp"></span></h3>
+    <div class="phbox"><div class="ur" style="font-size:17px">${ME.role==='driver'?'یہاں صرف آپ کی گاڑی کے واؤچر نظر آئیں گے':'یہاں تمام گاڑیوں کے محفوظ واؤچر نظر آئیں گے'} (مرحلہ 5)۔</div></div>`;
 }
 
 /* ---------- events ---------- */
@@ -424,16 +519,18 @@ $('bIn').onclick=async()=>{
   try{
     await auth('password',{email,password:pw});$('fPw').value='';
     UI={mode:'v',ledger:'meezan',view:'form'};saveUI();
-    if(other){await DB.wipe();ME=null}            // a different person on this phone: clear the old person's saved data
+    if(other){
+      if(pending()&&!confirm('⚠️ '+pending()+' unsynced change(s) of '+ME.email+' are on this phone and will be LOST. Continue?')){$('bIn').disabled=false;$('mLogin').textContent='Cancelled.';return}
+      await DB.wipe();ME=null;ENT.clear();LI=[];OUT.clear();lastSync=''}            // a different person on this phone: clear the old person's saved data
     const ok=await refresh();
     if(!ok&&!ME)throw new Error(cloudMsg||'Could not load your account');
-    route();
+    route();sync();
   }catch(e){$('mLogin').innerHTML='<span class="er">❌ '+esc(e instanceof TypeError?'No internet connection':e.message)+'</span>'}
   $('bIn').disabled=false;
 };
 $('fPw').addEventListener('keydown',e=>{if(e.key==='Enter')$('bIn').click()});
 async function logout(){
-  if(!confirm('Log out from this phone?'))return;
+  if(!confirm(pending()?'⚠️ '+pending()+' change(s) are NOT synced yet. They stay on this phone and will be sent when you log in again with the same account.\n\nLog out anyway?':'Log out from this phone?'))return;
   ses=null;sv(K_SES,null);$('cp').classList.remove('on');cloud('login','Logged out');showLogin('Logged out.');
 }
 $('bNaOut').onclick=logout;
@@ -446,14 +543,19 @@ function cpDraw(){
     ['Role',ME&&ME.role?ME.role+' ('+ROLE_UR[ME.role]+')':'—'],
     ['Vehicles',ME&&ME.role==='driver'?ME.vehicles.join(', ')||'—':'All'],
     ['Ledgers',String(LEDGERS.length)],['Vehicles List',String(VEHICLES.length)],
-    ['Last Refresh',lastRef||'never'],['Server',cfg.url.replace(/^https?:\/\//,'')]]
+    ['Last Sync',lastSync||'never'],['Waiting To Sync',String(pending())],['Entries On Phone',String([...ENT.values()].filter(r=>!r.deleted_at).length)],['Server',cfg.url.replace(/^https?:\/\//,'')]]
     .map(([a,b])=>`<span>${a}</span><span class="num">${a==='Role'?esc(b).replace(/\((.*)\)/,'(<span class="ur">$1</span>)'):esc(b)}</span>`).join('');
   $('ver').textContent='Version '+BUILD;
+  const f=failedItems();
+  $('cpFail').innerHTML=f.length?'<div class="msg er">The server refused these changes:</div>'+f.map(o=>`<div class="rbr"><div><b>${esc(o.tbl)}</b> ${esc(o.row.descr||o.row.value||o.row.id||'')}<div class="er" style="font-size:12px">${esc(o.err)}</div></div><button class="b r" data-drop="${esc(o.k)}">✕ Discard</button></div>`).join(''):'';
 }
+$('cpFail').onclick=async e=>{const b=e.target.closest('[data-drop]');if(!b)return;if(!confirm('Discard this change? It will not be sent.'))return;
+  const o=OUT.get(b.dataset.drop);if(o){OUT.delete(o.k);await DB.del('outbox',o.k)}await sync(true,true);cpDraw()};
 $('bMng').onclick=()=>{$('cp').classList.remove('on');openLd()};
 $('bMv').onclick=()=>{$('cp').classList.remove('on');openVd()};
 $('cloud').onclick=()=>{cpDraw();$('bMng').classList.toggle('hide',!CAP().admin);$('bMv').classList.toggle('hide',!CAP().admin);$('mCp').textContent='';$('cp').classList.add('on')};
-$('bRef').onclick=async()=>{$('mCp').textContent='Refreshing…';const ok=await refresh(true);$('mCp').textContent=ok?'✅ Done':'❌ '+cloudMsg;cpDraw();if(ok)route()};
+$('bRef').onclick=async()=>{$('mCp').textContent='Syncing…';const ok=await sync(true);$('mCp').textContent=ok?'✅ Done':'❌ '+cloudMsg;cpDraw();if(ok)route()};
+$('bFull').onclick=async()=>{if(!confirm('Download everything again from the server?\n(Changes waiting on this phone are kept and sent first.)'))return;$('mCp').textContent='Downloading…';const ok=await sync(true,true);$('mCp').textContent=ok?'✅ Done':'❌ '+cloudMsg;cpDraw();if(ok)route()};
 $('bOut').onclick=logout;
 $('bUpd').onclick=()=>checkUpdate(true);
 
@@ -482,9 +584,19 @@ function ldDraw(){
     <div><label class="f">Name</label><input class="ln" value="${esc(l.name)}"></div>
     <div><label class="f">Short</label><input class="ls" value="${esc(l.short)}" maxlength="10"></div>
     <div><label class="f">Colour</label><input class="lc" type="color" value="${esc(lcol(l))}"></div>
-    <div class="w"><label style="display:flex;align-items:center;gap:4px">Order <input class="lo" type="number" value="${l.sort}" style="width:64px;height:30px"></label><span class="sp"></span><button class="b g sv">💾 Save</button></div></div>`).join('');
+    <div class="w"><label style="display:flex;align-items:center;gap:4px">Order <input class="lo" type="number" value="${l.sort}" style="width:64px;height:30px"></label><span class="sp"></span><button class="b r ldel" title="Only possible if this ledger has no entries">🗑</button><button class="b g sv">💾 Save</button></div></div>`).join('');
 }
 $('ldList').addEventListener('click',async e=>{
+  const x=e.target.closest('.ldel');
+  if(x){const id=x.closest('.lrow').dataset.id,L=LEDGERS.find(l=>l.id===id);
+    if(!confirm('Delete ledger "'+(L?L.name:id)+'" completely?\n(Only works if it has no entries at all. Otherwise untick Active to hide it.)'))return;
+    try{const r=await api('/rest/v1/ledgers?id=eq.'+encodeURIComponent(id),{method:'DELETE',prefer:'return=representation'});
+      if(!r.ok)throw new Error(/foreign key|violates/i.test(r.err)?(L?L.name:id)+' has entries — untick Active to hide it instead.':r.err);
+      if(!r.data.length)throw new Error('Not allowed (run stage2_ledgers.sql once)');
+      if(UI.ledger===id){UI.mode='v'}
+      await refresh();ldDraw();render();$('mLd').innerHTML='<span class="ok">✅ Deleted '+esc(L?L.name:id)+'</span>'}
+    catch(e){$('mLd').innerHTML='<span class="er">❌ '+esc(e instanceof TypeError?'Internet needed to delete a ledger':e.message)+'</span>'}
+    return}
   const b=e.target.closest('.sv');if(!b)return;const d=b.closest('.lrow'),id=d.dataset.id;
   const body={name:d.querySelector('.ln').value.trim(),short:d.querySelector('.ls').value.trim(),color:d.querySelector('.lc').value,active:d.querySelector('.la').checked,sort:+d.querySelector('.lo').value||0};
   if(!body.name||!body.short){$('mLd').textContent='Name and Short are required.';return}
@@ -552,16 +664,307 @@ $('bNv').onclick=async()=>{
 };
 
 /* =====================================================================
+   8. SYNC ENGINE  (offline-first)
+   - every change is saved on the phone first, then put in the OUTBOX
+   - push: outbox → server (batches of 200); pull: only rows changed since last time
+   - a row that still waits in the outbox is never overwritten by a pull (local wins)
+   - deletes are soft (deleted_at), so every phone learns about them
+   ===================================================================== */
+const ENT=new Map();          // ledger entries: id -> row
+let LI=[];                    // shared list items
+const OUT=new Map();          // outbox: key -> {k,tbl,row,t,err}
+let lastSync='',syncing=false,syncAgain=false,syncT=null;
+const TB={
+  entries:   {path:'entries',   conf:'id',             order:'updated_at.asc,id.asc',             key:r=>r.id},
+  list_items:{path:'list_items',conf:'list_key,value', order:'updated_at.asc,list_key.asc,value.asc',key:r=>r.list_key+'\u0001'+r.value}
+};
+const ECOLS=['id','ledger_id','edate','etime','seq','debit','credit','ref','mode','descr','category','vehicle_id','extra','voucher_id','rec_id','deleted_at'];
+const LCOLS=['list_key','value','sort','deleted_at'];
+const pick=(r,cols)=>{const o={};cols.forEach(c=>o[c]=r[c]===undefined?null:r[c]);return o};
+const newId=()=>crypto.randomUUID?crypto.randomUUID():'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+const okey=(tbl,row)=>tbl+'|'+TB[tbl].key(row);
+const pending=()=>OUT.size;
+const failedItems=()=>[...OUT.values()].filter(o=>o.err);
+
+async function loadLocal(){
+  ENT.clear();(await DB.all('entries')).forEach(r=>ENT.set(r.id,r));
+  LI=await DB.all('list_items');
+  OUT.clear();(await DB.all('outbox')).forEach(o=>OUT.set(o.k,o));
+  lastSync=await DB.get('lastSync')||'';
+}
+/* save locally + queue for the server */
+async function queue(tbl,row){
+  const clean=pick(row,tbl==='entries'?ECOLS:LCOLS);
+  if(tbl==='entries'){const old=ENT.get(clean.id)||{};const loc={...old,...clean};ENT.set(clean.id,loc);await DB.put('entries',loc)}
+  else{const i=LI.findIndex(x=>x.list_key===clean.list_key&&x.value===clean.value);const loc=i>=0?{...LI[i],...clean}:clean;if(i>=0)LI[i]=loc;else LI.push(loc);await DB.put('list_items',loc)}
+  const o={k:okey(tbl,clean),tbl,row:clean,t:Date.now()};OUT.set(o.k,o);await DB.put('outbox',o);
+  syncSoon();
+}
+function syncSoon(ms){clearTimeout(syncT);syncT=setTimeout(()=>sync(),ms||700)}
+async function applyRows(tbl,rows){
+  if(!rows.length)return;
+  if(tbl==='entries'){rows.forEach(r=>ENT.set(r.id,r));await DB.putMany('entries',rows)}
+  else{rows.forEach(r=>{const i=LI.findIndex(x=>x.list_key===r.list_key&&x.value===r.value);if(i>=0)LI[i]=r;else LI.push(r)});await DB.putMany('list_items',rows)}
+}
+async function doneItem(o,srv){
+  if(OUT.get(o.k)!==o)return;                     // changed again meanwhile: keep the newer one
+  OUT.delete(o.k);await DB.del('outbox',o.k);
+  if(srv)await applyRows(o.tbl,[srv]);
+}
+const prefFor=tbl=>(CAP().admin?'resolution=merge-duplicates':'resolution=ignore-duplicates')+',return=representation';
+async function push(manual){
+  for(const tbl of Object.keys(TB)){
+    const items=[...OUT.values()].filter(o=>o.tbl===tbl&&(manual||!o.err));
+    for(let i=0;i<items.length;i+=200){
+      const ch=items.slice(i,i+200),path='/rest/v1/'+TB[tbl].path+'?on_conflict='+TB[tbl].conf;
+      const r=await api(path,{method:'POST',body:ch.map(o=>o.row),prefer:prefFor(tbl)});
+      if(r.ok){const by=new Map((r.data||[]).map(x=>[TB[tbl].key(x),x]));for(const o of ch)await doneItem(o,by.get(TB[tbl].key(o.row)));continue}
+      if(r.status>=500||r.status===0)throw new Error(r.err);
+      for(const o of ch){                         // find the bad row(s); send the good ones
+        const r1=await api(path,{method:'POST',body:[o.row],prefer:prefFor(tbl)});
+        if(r1.ok)await doneItem(o,(r1.data||[])[0]);
+        else{o.err=r1.err;await DB.put('outbox',o)}
+      }
+    }
+  }
+}
+async function pull(tbl,full){
+  const ck='cur:'+tbl,cur=full?'':(await DB.get(ck)||'');
+  const tc=Date.parse(cur),since=cur?'&updated_at=gt.'+encodeURIComponent(isNaN(tc)?cur:new Date(tc-120000).toISOString()):'';
+  let off=0,max=cur;const seen=full?new Set():null;
+  for(;;){
+    const r=await api('/rest/v1/'+TB[tbl].path+'?select=*'+since+'&order='+TB[tbl].order+'&limit=1000&offset='+off);
+    if(!r.ok)throw new Error(tbl+': '+r.err);
+    const rows=r.data||[];
+    if(seen)rows.forEach(x=>seen.add(TB[tbl].key(x)));
+    await applyRows(tbl,rows.filter(x=>!OUT.has(okey(tbl,x))));   // local wins while it waits to be sent
+    rows.forEach(x=>{if(!max||x.updated_at>max)max=x.updated_at});
+    if(rows.length<1000)break;off+=1000;
+  }
+  if(seen){                                       // full download: also remove rows that no longer exist on the server
+    if(tbl==='entries'){const gone=[...ENT.keys()].filter(id=>!seen.has(id)&&!OUT.has('entries|'+id));gone.forEach(id=>ENT.delete(id));await DB.delMany('entries',gone)}
+    else{const gone=LI.filter(x=>!seen.has(TB.list_items.key(x))&&!OUT.has(okey('list_items',x)));LI=LI.filter(x=>!gone.includes(x));await DB.delMany('list_items',gone.map(x=>[x.list_key,x.value]))}
+  }
+  if(max)await DB.set(ck,max);
+}
+async function sync(manual,full){
+  if(syncing){syncAgain=true;return false}
+  if(!ses||!cfg.url)return false;
+  if(!navigator.onLine){cloud('offline',pending()?pending()+' change(s) waiting — will sync when online':'Offline — showing saved data');return false}
+  syncing=true;let ok=false;
+  try{
+    if(!(await refresh(false)))return false;      // profile, ledgers, vehicles, settings
+    if(!ME||!ME.role){route();return false}
+    cloud('sync',pending()?'Sending '+pending()+' change(s)…':'Syncing…');
+    await push(manual);
+    if(CAP().ledgers)await pull('entries',full);
+    await pull('list_items',full);
+    lastSync=nowPK();await DB.set('lastSync',lastSync);
+    const f=failedItems().length;
+    if(f)cloud('err',f+' change(s) refused by the server — open ☁');
+    else if(pending())cloud('sync',pending()+' change(s) still waiting');
+    else cloud('ok','Synced '+lastSync);
+    ok=true;
+  }catch(e){
+    if(e instanceof AuthErr){cloud('login',e.message);showLogin(e.message)}
+    else if(e instanceof TypeError)cloud('offline',pending()?pending()+' change(s) waiting — will sync when online':'Offline — showing saved data');
+    else cloud('err',e.message);
+  }finally{
+    syncing=false;
+    if(ME&&ME.role&&!$('app').classList.contains('hide')){render();lRefresh()}
+    if(syncAgain){syncAgain=false;syncSoon(300)}
+  }
+  if(manual)toast(ok?'✅ Synced':'❌ '+cloudMsg);
+  return ok;
+}
+setInterval(()=>{if(document.visibilityState==='visible'&&ses&&navigator.onLine)sync()},30000);
+
+/* =====================================================================
+   9. LEDGER  — form + data copied from the old app, now saving through the sync engine
+   ===================================================================== */
+const MON='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+const p2=n=>String(n).padStart(2,'0');
+const dmy=i=>{if(!i)return'';const[p,m,d]=String(i).slice(0,10).split('-');return d+'-'+MON[m-1]+'-'+p.slice(2)};   // ledger date format (same as old app)
+const dmn=i=>{const[p,m,d]=i.split('-');return p.slice(2)+'-'+m+'-'+d};
+const today=()=>{const n=new Date();return n.getFullYear()+'-'+p2(n.getMonth()+1)+'-'+p2(n.getDate())};
+const nowT=()=>new Date().toTimeString().slice(0,5);
+const rd=n=>Math.round(n*100)/100;
+const amt=id=>Number(($(id).value||'').replace(/,/g,''))||0;
+const DRV='ڈرائیور';
+const LBL={"کسٹمر":"کسٹمر","ڈیزل":"پمپ","ڈرائیور":"گاڑی","گاڑی ٹائر":"دکان"};
+const IC={add:'<svg width="12" height="12" viewBox="0 0 12 12"><path d="M6 1v10M1 6h10" stroke="#067d62" stroke-width="2.4" stroke-linecap="round"/></svg>',
+ed:'<svg width="12" height="12" viewBox="0 0 12 12"><path d="M4.5 3h3v5.5L6 11 4.5 8.5z" fill="#007185"/><path d="M4.5 3h3V1.6a.6.6 0 0 0-.6-.6H5.1a.6.6 0 0 0-.6.6z" fill="#e47911"/></svg>',
+del:'<svg width="12" height="12" viewBox="0 0 12 12"><path d="M1.5 3h9M4.5 3V1.6h3V3M2.8 3.6l.5 7h5.4l.5-7" stroke="#b12704" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
+const LS={manual:false,editId:null,sortK:'id',sortD:-1,fc:'',fromD:'',toD:'',lim:300,cur:null};
+
+/* ---------- lists (shared, from list_items; vehicles come from the Vehicles table) ---------- */
+const V=id=>$(id).dataset.v||'';
+const isVehList=k=>k==='veh'||(k==='ent'&&V('f-cat')===DRV);
+function lkey(k){if(k==='cat'||k==='mode')return k;const c=V('f-cat');return c?k+':'+c:null}
+function listOf(key){return LI.filter(x=>x.list_key===key&&!x.deleted_at).sort((a,b)=>(a.sort-b.sort)||a.value.localeCompare(b.value)).map(x=>x.value)}
+function arr(k){if(isVehList(k))return VEHICLES.filter(v=>v.active).map(v=>v.id);const key=lkey(k);return key?listOf(key):[]}
+async function liAdd(key,v,sort){if(sort==null)sort=1+Math.max(0,...LI.filter(x=>x.list_key===key).map(x=>+x.sort||0));await queue('list_items',{list_key:key,value:v,sort,deleted_at:null})}
+async function liDel(key,v){const x=LI.find(y=>y.list_key===key&&y.value===v);if(x)await queue('list_items',{...x,deleted_at:new Date().toISOString()})}
+async function liRename(key,oldV,newV){const x=LI.find(y=>y.list_key===key&&y.value===oldV);await liAdd(key,newV,x?x.sort:undefined);if(oldV!==newV)await liDel(key,oldV)}
+const GK=['ent','st','stage'];
+
+function setV(id,v){const e=$(id);e.dataset.v=v||'';let s=e.querySelector('.vl');if(!s){s=document.createElement('span');s.className='vl';s.onclick=ev=>{ev.stopPropagation();openDD(e)};e.prepend(s)}s.textContent=v||e.dataset.ph||'';s.classList.toggle('ph',!v)}
+function closeDD(){document.querySelectorAll('.lg .pn').forEach(p=>p.remove())}
+function openDD(e){const was=e.querySelector('.pn');closeDD();if(!was)pn(e,'')}
+function pn(e,m){const k=e.dataset.k,a=arr(k),cur=V(e.id),veh=isVehList(k);let p=e.querySelector('.pn');
+ if(!p){p=document.createElement('div');p.className='pn';e.appendChild(p);if(e.offsetWidth<150)p.classList.add('nr');
+  p.onclick=x=>{x.stopPropagation();const t=x.target.closest('.it,button');if(!t)return;const mm=p.dataset.m||'';
+   if(t.classList.contains('it')){if(t.classList.contains('em'))return;setV(e.id,arr(k)[t.dataset.i]);closeDD();chg(e.id);return}
+   if(t.dataset.a==='veh'){closeDD();return openVd()}
+   if(t.dataset.a){if(t.dataset.a!=='add'&&!V(e.id))return;pn(e,t.dataset.a);return}
+   if(t.classList.contains('no'))return pn(e,'');if(t.classList.contains('k'))commit(e,mm)}}
+ p.dataset.m=m;
+ if(GK.includes(k)&&!V('f-cat')){p.innerHTML='<div class="it em">Select Zmra first</div>';return}
+ p.innerHTML=`<div class="ls">${a.map((x,i)=>`<div class="it${x==cur?' on':''}${veh?' en':''}" data-i="${i}">${esc(x)}</div>`).join('')||'<div class="it em">Empty</div>'}</div>`+
+ (veh?(CAP().admin?`<div class="tb"><button data-a="veh">🚛 <b>Manage Vehicles</b></button></div>`:''):
+ m=='add'||m=='edit'?`<div class="fm"><input id="pi" value="${m=='edit'?esc(cur):''}" placeholder="${m=='add'?'New item':'Edit item'}"><button class="k">Save</button><button class="no">✕</button></div>`:
+ m=='del'?`<div class="fm"><span>Delete "${esc(cur)}"?</span><button class="k rd">Yes</button><button class="no">No</button></div>`:
+ `<div class="tb"><button data-a="add">${IC.add}<b>Add</b></button><button data-a="edit">${IC.ed}<b>Edit</b></button><button data-a="del">${IC.del}<b>Delete</b></button></div>`);
+ if(m=='add'||m=='edit'){const i=$('pi');i.focus();i.onkeydown=x=>{if(x.key=='Enter')commit(e,m)}}
+ const on=p.querySelector('.on');if(on)p.querySelector('.ls').scrollTop=on.offsetTop-40}
+async function commit(e,m){const k=e.dataset.k,key=lkey(k),a=arr(k),cur=V(e.id),v=m=='del'?'':$('pi').value.trim();if(!key||(m!='del'&&!v))return;
+ if(m=='add'){if(!a.includes(v))await liAdd(key,v);setV(e.id,v)}
+ else if(m=='edit'){if(!a.includes(cur))return;await liRename(key,cur,v);
+   if(k=='cat')for(const g of GK){const items=LI.filter(x=>x.list_key===g+':'+cur&&!x.deleted_at);for(const x of items){await liAdd(g+':'+v,x.value,x.sort);await liDel(g+':'+cur,x.value)}}
+   setV(e.id,v)}
+ else{await liDel(key,cur);if(k=='cat')for(const g of GK)for(const x of LI.filter(y=>y.list_key===g+':'+cur&&!y.deleted_at))await liDel(g+':'+cur,x.value);setV(e.id,arr(k)[0]||'')}
+ closeDD();chg(e.id)}
+function chg(id){if(id=='f-cat')onCat();else if(id=='f-ent')onEnt();else desc()}
+
+/* ---------- form ---------- */
+function onCat(){const c=V('f-cat');$('lblEnt').textContent=LBL[c]||(c?'نام':'کسٹمر');
+ setV('f-ent',arr('ent')[0]);setV('f-st',arr('st')[0]);setV('f-stage',arr('stage')[0]);if(c==DRV)setV('f-veh',V('f-ent'));desc()}
+function onEnt(){if(V('f-cat')==DRV)setV('f-veh',V('f-ent'));desc()}
+function desc(){$('clrt').textContent=LS.editId!=null?'Cancel Edit':'Clear';$('tt').textContent=$('f-time').value;$('dt').textContent=dmy($('f-date').value);$('rt').textContent=dmy($('f-rd').value);$('crd').classList.toggle('dim',!V('f-stage'));$('rx').style.display=$('f-rd').value?'block':'none';
+ if(LS.manual)return;const ent=V('f-ent'),stm=V('f-st'),veh=V('f-veh'),stg=V('f-stage'),r=$('f-rd').value,chk=$('f-chk').value.trim(),a=amt('f-cr')||amt('f-db'),p=[ent,stm];
+ if(!ent&&!stm)p.push(V('f-cat'));if(veh&&veh!==ent)p.push(veh);if(stg){p.push(stg);if(r)p.push(dmn(r))}
+ if(V('f-mode'))p.push('بذریعہ '+V('f-mode'));if(chk)p.push(chk);if(a)p.push('رقم '+a);$('f-desc').value=p.filter(Boolean).join(' ')}
+function amtIn(me,o){if(amt(me))$(o).value='';desc()}
+function aF(e){const x=amt(e.id);e.value=x||''}
+function aB(e){const x=amt(e.id);e.value=x?x.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):''}
+function st(m,t){const s=$('stat');s.textContent=m;s.className=t||''}
+function lBal(){const w=withBal(UI.ledger),b=w.length?w[w.length-1].bal:0;$('bal').innerHTML=nf(b)}
+function clr(){['f-cat','f-ent','f-st','f-stage','f-veh','f-mode'].forEach(i=>setV(i,''));$('lblEnt').textContent='کسٹمر';$('f-date').value=today();$('f-time').value=nowT();$('f-rd').value=$('f-chk').value=$('f-cr').value=$('f-db').value=$('f-desc').value='';LS.manual=false;LS.editId=null;desc()}
+async function lSave(){const cr=amt('f-cr'),db=amt('f-db'),d=$('f-desc').value.trim();
+ if(!$('f-date').value)return st('Select a date.','err');if(!cr&&!db)return st('Enter Rcvd or Paid amount.','err');if(!d)return st('Details are empty.','err');
+ if(UI.ledger==='all'||!CAP().ledgerForm)return st('Read only.','err');
+ const up=LS.editId!=null,old=up?ENT.get(LS.editId):null,cat=V('f-cat'),en=V('f-ent'),vh=cat===DRV?en:V('f-veh');
+ const r={...(old||{}),id:up?old.id:newId(),ledger_id:up?old.ledger_id:UI.ledger,edate:$('f-date').value,etime:$('f-time').value||nowT(),seq:up?old.seq:Date.now(),
+   debit:db,credit:cr,ref:$('f-chk').value.trim(),mode:V('f-mode'),descr:d,category:cat,vehicle_id:VEHICLES.some(v=>v.id===vh)?vh:null,
+   extra:{ent:en,st:V('f-st'),stage:V('f-stage'),rd:$('f-rd').value,veh:V('f-veh')},voucher_id:up?old.voucher_id||null:null,rec_id:up?old.rec_id||null:null,deleted_at:null};
+ await queue('entries',r);clr();lBal();st(up?'✔ Updated.':'✔ Saved.','ok');lDraw()}
+function clock(){closeDD();const c=($('f-time').value||nowT()).split(':');let H=+c[0],Mi=+c[1],mode='h';
+ const o=document.createElement('div');o.className='mo';o.innerHTML='<div class="mx ck"><div class="cd"><b id="ch"></b>:<b id="cm"></b></div><svg id="cs" viewBox="0 0 220 220" width="220" height="220"></svg><div class="bt"><button data-a="n">Now</button><button data-a="x">Cancel</button><button class="b1" data-a="o">OK</button></div></div>';
+ document.body.appendChild(o);const svg=o.querySelector('#cs'),q=s=>o.querySelector(s),pos=(r,a)=>[110+r*Math.sin(a*Math.PI/180),110-r*Math.cos(a*Math.PI/180)];
+ function draw(){const h=mode=='h',a=h?(H%12)*30:Mi*6,r=h&&H>=12?64:92,sel=h?H:Mi,[hx,hy]=pos(r,a);
+  let s='<circle cx="110" cy="110" r="106" fill="#eef2f8"/>'+`<line x1="110" y1="110" x2="${hx}" y2="${hy}" stroke="#0050ff" stroke-width="2"/><circle cx="110" cy="110" r="3" fill="#0050ff"/><circle cx="${hx}" cy="${hy}" r="15" fill="#0050ff"/>`;
+  (h?[...Array(24).keys()].map(v=>[v,v<12?92:64,(v%12)*30]):[...Array(12).keys()].map(i=>[i*5,92,i*30])).forEach(([v,rr,aa])=>{const[x,y]=pos(rr,aa);s+=`<text x="${x}" y="${y+5}" text-anchor="middle" font-size="${rr==64?12:14}" font-family="Arial" fill="${v==sel?'#fff':'#0f1111'}">${p2(v)}</text>`});
+  svg.innerHTML=s;q('#ch').textContent=p2(H);q('#cm').textContent=p2(Mi);q('#ch').className=h?'on':'';q('#cm').className=h?'':'on'}
+ const hit=e=>{const b=svg.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*220-110,y=(e.clientY-b.top)/b.height*220-110,a=(Math.atan2(x,-y)*180/Math.PI+360)%360;
+  if(mode=='h')H=Math.round(a/30)%12+(Math.hypot(x,y)<78?12:0);else Mi=Math.round(a/6)%60;draw()};
+ let dn=0;svg.onpointerdown=e=>{dn=1;hit(e)};svg.onpointermove=e=>{if(dn)hit(e)};svg.onpointerup=()=>{dn=0;if(mode=='h'){mode='m';draw()}};
+ o.onclick=e=>{if(e.target==o)return o.remove();const b=e.target.closest('button,b');if(!b)return;
+  if(b.id=='ch'){mode='h';draw()}else if(b.id=='cm'){mode='m';draw()}
+  else if(b.dataset.a=='n'){const n=nowT().split(':');H=+n[0];Mi=+n[1];draw()}
+  else if(b.dataset.a=='o'){$('f-time').value=p2(H)+':'+p2(Mi);desc();o.remove()}else if(b.dataset.a=='x')o.remove()};
+ draw()}
+
+/* ---------- data ---------- */
+function mb(text,ask,inp){return new Promise(r=>{const o=document.createElement('div');o.className='mo';o.innerHTML=`<div class="mx"><p>${esc(text)}</p>${inp?'<input class="mi" autocomplete="off">':''}<div class="bt">${ask||inp?'<button>Cancel</button>':''}<button class="b1">OK</button></div></div>`;
+ o.onclick=e=>{const b=e.target.closest('button');if(!b)return;const ok=b.classList.contains('b1'),v=inp?o.querySelector('.mi').value:ok;o.remove();r(inp?(ok?v:null):ok)};document.body.appendChild(o);if(inp)o.querySelector('.mi').focus()})}
+/* balance: one ledger = in entry order (same as old app); All = merged by date + time */
+function withBal(lid){let a;
+ if(lid!=='all')a=[...ENT.values()].filter(r=>r.ledger_id===lid&&!r.deleted_at).sort((x,y)=>(x.seq-y.seq)||(x.id<y.id?-1:1));
+ else{const ord={};visLedgers().forEach((l,i)=>ord[l.id]=i);a=[...ENT.values()].filter(r=>!r.deleted_at&&ord[r.ledger_id]!=null)
+   .sort((x,y)=>(x.edate+(x.etime||'')).localeCompare(y.edate+(y.etime||''))||ord[x.ledger_id]-ord[y.ledger_id]||(x.seq-y.seq))}
+ let b=0;return a.map((r,i)=>({r,i,bal:b=rd(b+(+r.credit||0)-(+r.debit||0))}))}
+const lname=id=>{const l=LEDGERS.find(x=>x.id===id);return l?l.short||l.name:id};
+function lDraw(){if($('lData').classList.contains('hide'))return;
+ const q=$('q').value.trim().toLowerCase(),ro=UI.ledger==='all'||!CAP().ledgerForm;
+ $('lData').classList.toggle('ro',ro);$('tbl').classList.toggle('all',UI.ledger==='all');
+ const rows=withBal(UI.ledger).filter(({r})=>(!LS.fc||r.category==LS.fc)&&(!LS.fromD||r.edate>=LS.fromD)&&(!LS.toD||r.edate<=LS.toD)&&(!q||((r.descr||'')+(r.ref||'')+(r.category||'')+lname(r.ledger_id)+dmy(r.edate)).toLowerCase().includes(q)));
+ const cmp={id:(a,b)=>a.i-b.i,date:(a,b)=>(a.r.edate+(a.r.etime||'')).localeCompare(b.r.edate+(b.r.etime||'')),cat:(a,b)=>String(a.r.category).localeCompare(String(b.r.category)),chk:(a,b)=>String(a.r.ref||'').localeCompare(String(b.r.ref||''),undefined,{numeric:true})}[LS.sortK];
+ rows.sort((a,b)=>LS.sortD*cmp(a,b)||LS.sortD*(a.i-b.i));
+ let d=0,c=0;rows.forEach(({r})=>{d+=+r.debit||0;c+=+r.credit||0});
+ $('tc').textContent=rows.length;$('tp').innerHTML=nf(rd(d));$('tr').innerHTML=nf(rd(c));$('tb2').innerHTML=nf(rd(c-d));
+ ['id','date','cat','chk'].forEach(k=>{const h=$('h-'+k);h.classList.remove('su','sd');if(k==LS.sortK&&!(k=='id'&&LS.sortD<0))h.classList.add(LS.sortD>0?'su':'sd')});
+ $('fbtn').classList.toggle('on',!!LS.fc);$('dbtn').classList.toggle('on',!!(LS.fromD||LS.toD));
+ const show=rows.slice(0,LS.lim);
+ $('tb').innerHTML=show.map(({r,i,bal})=>`<tr><td>${i+1}${OUT.has('entries|'+r.id)?'<div class="ns" title="Not synced yet">⏳</div>':''}</td><td class="e">${dmy(r.edate)}<br>${esc(r.etime||'')}</td><td class="lc">${esc(lname(r.ledger_id))}</td><td class="u zm">${esc(r.category)}</td><td class="u dt">${esc(r.descr)}</td><td class="e">${esc(r.ref||'')}</td><td class="e">${r.debit?nf(r.debit):''}</td><td class="e">${r.credit?nf(r.credit):''}</td><td class="e"><b>${nf(bal)}</b><div class="tic"><button data-ed="${esc(r.id)}" title="Edit">📝</button><button data-del="${esc(r.id)}" title="Delete">🗑️</button></div></td></tr>`).join('')||'<tr><td colspan="9" style="padding:14px">No records</td></tr>';
+ $('bMore').classList.toggle('hide',rows.length<=LS.lim);$('bMore').textContent='Show more ('+(rows.length-LS.lim)+' more)'}
+async function lDel(id){const r=ENT.get(id);if(!r)return;const n=withBal(r.ledger_id).find(x=>x.r.id===id);
+ if(!await mb('Delete entry #'+(n?n.i+1:'')+'?\n(It goes to the Recycle Bin and can be restored.)',1))return;
+ if(LS.editId===id)clr();await queue('entries',{...r,deleted_at:new Date().toISOString()});lBal();lDraw()}
+async function lEdit(id){const r=ENT.get(id);if(!r)return;const n=withBal(r.ledger_id).find(x=>x.r.id===id);
+ if(!await mb('Edit entry #'+(n?n.i+1:'')+'? It will open in the Form.',1))return;
+ clr();LS.editId=id;const x=r.extra||{};
+ setV('f-cat',r.category);$('lblEnt').textContent=LBL[r.category]||(r.category?'نام':'کسٹمر');
+ setV('f-ent',x.ent||(r.category===DRV?r.vehicle_id:''));setV('f-st',x.st||'');setV('f-stage',x.stage||'');setV('f-veh',x.veh||r.vehicle_id||'');setV('f-mode',r.mode);
+ $('f-date').value=r.edate;$('f-time').value=r.etime||'';$('f-rd').value=x.rd||'';$('f-chk').value=r.ref||'';$('f-cr').value=r.credit||'';$('f-db').value=r.debit||'';aB($('f-cr'));aB($('f-db'));$('f-desc').value=r.descr;
+ LS.manual=true;desc();UI.view='form';render();st('Editing entry #'+(n?n.i+1:''))}
+async function lDelAll(){const L=LEDGERS.find(l=>l.id===UI.ledger);if(!L)return;
+ const rows=[...ENT.values()].filter(r=>r.ledger_id===L.id&&!r.deleted_at);if(!rows.length)return mb('No entries to delete.');
+ const v=await mb('Enter the password to delete ALL '+rows.length+' entries of "'+L.name+'":\n(They go to the Recycle Bin.)',0,1);if(v===null)return;
+ if(v.trim()!=='Yes Delete All')return mb('Wrong password. Nothing was deleted.');
+ const t=new Date().toISOString();clr();for(const r of rows)await queue('entries',{...r,deleted_at:t});lBal();lDraw();toast('🗑️ '+rows.length+' entries moved to the Recycle Bin')}
+function lBin(){const ids=UI.ledger==='all'?null:UI.ledger;
+ const rows=[...ENT.values()].filter(r=>r.deleted_at&&(!ids||r.ledger_id===ids)).sort((a,b)=>String(b.deleted_at).localeCompare(String(a.deleted_at)));
+ const o=document.createElement('div');o.className='ov on';
+ o.innerHTML=`<div class="box"><h2>♻️ Recycle Bin — ${esc(ids?lname(ids):'All')}<button class="x">✕</button></h2>
+  ${rows.length>1?'<div class="btns" style="margin:0 0 6px"><button class="b" data-all="1">♻️ Restore All ('+rows.length+')</button></div>':''}
+  ${rows.slice(0,300).map(r=>`<div class="rbr"><div><span class="num">${dmy(r.edate)} ${esc(r.etime||'')} · ${esc(lname(r.ledger_id))} · ${r.debit?'Paid '+nf(r.debit):'Rcvd '+nf(r.credit)}</span><div class="u">${esc(r.descr)}</div></div><button class="b w" data-rs="${esc(r.id)}">♻️ Restore</button></div>`).join('')||'<div class="msg">Recycle Bin is empty.</div>'}</div>`;
+ o.onclick=async e=>{if(e.target===o||e.target.closest('.x'))return o.remove();const b=e.target.closest('button');if(!b)return;
+  const list=b.dataset.all?rows:b.dataset.rs?[ENT.get(b.dataset.rs)]:[];if(!list.length)return;
+  for(const r of list)await queue('entries',{...r,deleted_at:null});o.remove();lBal();lDraw();toast('♻️ Restored '+list.length)};
+ document.body.appendChild(o)}
+function dfilt(){const o=document.createElement('div');o.className='mo';o.innerHTML=`<div class="mx"><p><b>Filter by date range</b></p><label>From</label><input type="date" class="mi" id="dfa" value="${LS.fromD}"><label>To</label><input type="date" class="mi" id="dfb" value="${LS.toD}"><div class="bt"><button data-a="c">Clear</button><button data-a="x">Cancel</button><button class="b1" data-a="a">Apply</button></div></div>`;
+ o.onclick=e=>{if(e.target==o)return o.remove();const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
+  if(a=='a'){LS.fromD=$('dfa').value;LS.toD=$('dfb').value;if(LS.fromD&&LS.toD&&LS.fromD>LS.toD)[LS.fromD,LS.toD]=[LS.toD,LS.fromD]}else if(a=='c')LS.fromD=LS.toD='';lDraw();o.remove()};document.body.appendChild(o)}
+function filt(){const cats=listOf('cat'),o=document.createElement('div');o.className='mo';o.innerHTML=`<div class="mx fl"><div class="it" data-i="">All Zmra</div>${cats.map((c,i)=>`<div class="it${c==LS.fc?' on':''}" data-i="${i}">${esc(c)}</div>`).join('')}</div>`;
+ o.onclick=e=>{const t=e.target.closest('.it');if(t){LS.fc=t.dataset.i===''?'':cats[t.dataset.i];lDraw()}o.remove()};document.body.appendChild(o)}
+
+/* ---------- show / refresh (called by render and after every sync) ---------- */
+function lShow(){
+  if(LS.cur!==UI.ledger){if(LS.editId!=null)clr();LS.cur=UI.ledger;LS.lim=300}
+  const L=LEDGERS.find(l=>l.id===UI.ledger);
+  $('lfTitle').textContent='✏️ '+(L?L.short||L.name:'')+' — Entry Form';
+  $('ldTitle').textContent='📋 '+(UI.ledger==='all'?'All Ledgers — merged by date + time':(L?L.name:''));
+  if(UI.ledger!=='all')lBal();lDraw();
+}
+function lRefresh(){if(UI.mode!=='l')return;if(UI.ledger!=='all'&&!$('lForm').classList.contains('hide'))lBal();lDraw()}
+
+/* ---------- events ---------- */
+$('f-date').onchange=desc;$('f-rd').onchange=desc;$('f-chk').oninput=desc;
+$('rx').onclick=e=>{e.stopPropagation();$('f-rd').value='';desc()};
+$('tcell').onclick=e=>{e.stopPropagation();clock()};
+$('f-cr').oninput=()=>amtIn('f-cr','f-db');$('f-db').oninput=()=>amtIn('f-db','f-cr');
+['f-cr','f-db'].forEach(i=>{$(i).onfocus=()=>aF($(i));$(i).onblur=()=>aB($(i))});
+$('f-desc').oninput=()=>{LS.manual=true};$('bAuto').onclick=()=>{LS.manual=false;desc()};
+$('bClr').onclick=()=>{clr();st('')};$('bSave').onclick=lSave;
+$('q').oninput=()=>{LS.lim=300;lDraw()};$('dbtn').onclick=e=>{e.stopPropagation();dfilt()};$('fbtn').onclick=filt;
+$('bDelAll').onclick=lDelAll;$('bBin').onclick=lBin;$('bMore').onclick=()=>{LS.lim+=300;lDraw()};
+document.querySelector('#tbl .hd').onclick=e=>{const h=e.target.closest('[data-s]');if(!h)return;const k=h.dataset.s;if(LS.sortK==k)LS.sortD=-LS.sortD;else{LS.sortK=k;LS.sortD=1}lDraw()};
+$('tb').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ed)lEdit(b.dataset.ed);if(b.dataset.del)lDel(b.dataset.del)};
+['f-cat','f-ent','f-st','f-stage','f-veh','f-mode'].forEach(i=>setV(i,''));
+document.addEventListener('click',e=>{if(!e.target.closest('.lg .pn'))closeDD()});
+clr();
+
+/* =====================================================================
    7. start
    ===================================================================== */
-addEventListener('online',async()=>{if(ses&&(await refresh()))route()});
-addEventListener('offline',()=>cloud('offline','Offline — showing saved data'));
-document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&ses&&navigator.onLine){if(await refresh())route()}});
+addEventListener('online',()=>{if(ses)sync()});
+addEventListener('offline',()=>cloud('offline',pending()?pending()+' change(s) waiting — will sync when online':'Offline — showing saved data'));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ses&&navigator.onLine)sync()});
 (async function start(){
   try{await loadCache()}catch(e){}
   if(!ses||!cfg.url){cloud('login','Login needed');return showLogin()}
   route();                                   // show saved data at once (works offline)
-  if(await refresh())route();                // then update from the server
+  if(await sync())route();                   // then send + receive changes
   setTimeout(()=>checkUpdate(false),3000);
 })();
 </script>
