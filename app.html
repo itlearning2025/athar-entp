@@ -99,6 +99,7 @@ body.vprint #vf{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:100
 .box{background:#fff;width:100%;max-width:460px;padding:12px 14px}
 .box h2{margin:-12px -14px 10px;padding:7px 12px;background:#232f3e;color:#fff;font:700 16px Arial,sans-serif;display:flex;align-items:center}
 .box h2 .x{margin-left:auto;border:0;background:none;color:#fff;font:20px Arial;padding:0 4px}
+.ucard{border:1px solid #d5d9d9;padding:7px;margin:6px 0}.ucard .ug{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0}.uvs{display:flex;flex-wrap:wrap;gap:4px 12px;margin:2px 0 4px}.uv{display:inline-flex;align-items:center;gap:4px;font-size:14px}#us .box,#aud .box,#vbin .box{max-width:620px}
 .lrow{border:1px solid #d5d9d9;padding:6px;margin:6px 0;display:grid;grid-template-columns:1fr 1fr 60px;gap:4px 6px;align-items:end}
 .lrow .w{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:13px}
 .lrow .w .sp{flex:1}
@@ -260,6 +261,9 @@ body.vprint #vf{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:100
     <button class="b r" id="bOut">🚪 Log Out</button>
     <button class="b w hide" id="bMng">📒 Manage Ledgers</button>
     <button class="b w hide" id="bMv">🚛 Manage Vehicles</button>
+    <button class="b w hide adm" id="bUs">👥 Users</button>
+    <button class="b w hide adm" id="bVb">🗑 Voucher Recycle Bin</button>
+    <button class="b w hide adm" id="bAu">📜 Audit Log</button>
   </div>
   <div class="msg" id="mCp"></div>
   <div id="cpFail"></div>
@@ -282,6 +286,27 @@ body.vprint #vf{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:100
 </div></div>
 
 <!-- vehicles dialog (admin) -->
+<div class="ov" id="us"><div class="box">
+  <h2>👥 Users<button class="x" data-close="us">✕</button></h2>
+  <div class="ur" style="font-size:15px">نیا صارف پہلے Supabase → Authentication → Users → Add user (Auto Confirm) میں بنائیں، پھر یہاں Refresh دبا کر اس کا نام، رول اور گاڑیاں چنیں۔</div>
+  <div class="w" style="display:flex;gap:6px;margin:6px 0"><button class="b" id="bUsR">🔄 Refresh</button><span class="msg" id="mUs"></span></div>
+  <div id="usList"></div>
+</div></div>
+<div class="ov" id="vbin"><div class="box">
+  <h2>🗑 Voucher Recycle Bin<button class="x" data-close="vbin">✕</button></h2>
+  <div class="msg" id="mVb"></div>
+  <div id="vbList"></div>
+</div></div>
+<div class="ov" id="aud"><div class="box">
+  <h2>📜 Audit Log<button class="x" data-close="aud">✕</button></h2>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0">
+    <select id="auT"><option value="">All tables</option><option>entries</option><option>vouchers</option><option>list_items</option><option>money_items</option><option>vehicles</option><option>ledgers</option><option>profiles</option><option>user_vehicles</option><option>report_grants</option><option>settings</option></select>
+    <select id="auU"><option value="">All users</option></select>
+    <button class="b" id="bAuR">🔄 Refresh</button></div>
+  <div class="msg" id="mAu"></div>
+  <div id="auList"></div>
+  <div style="text-align:center;margin:8px"><button class="b hide" id="bAuM">⬇ Load More</button></div>
+</div></div>
 <div class="ov" id="vd"><div class="box">
   <h2>🚛 Vehicles<button class="x" data-close="vd">✕</button></h2>
   <div class="ur" style="font-size:15px">نئی گاڑی ➕ سے شامل کریں۔ فروخت شدہ یا لمبے عرصے کے لیے کھڑی گاڑی پر Discontinued کا ٹِک لگائیں: وہ نئے واؤچر کی فہرست سے چھپ جائے گی، مگر اس کے پرانے واؤچر اور رپورٹس محفوظ رہیں گی۔ ٹِک ہٹانے سے دوبارہ ظاہر ہو جائے گی۔</div>
@@ -300,7 +325,7 @@ body.vprint #vf{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:100
 
 <script>
 'use strict';
-const BUILD='s6-2026-12-11a';
+const BUILD='s7-2026-12-11a';
 /* =====================================================================
    0. helpers
    ===================================================================== */
@@ -557,7 +582,7 @@ $('cpFail').onclick=async e=>{const b=e.target.closest('[data-drop]');if(!b)retu
 $('bMng').onclick=()=>{$('cp').classList.remove('on');openLd()};
 $('bMv').onclick=()=>{$('cp').classList.remove('on');openVd()};
 $('rchip').onclick=()=>$('cloud').click();
-$('cloud').onclick=()=>{cpDraw();$('bMng').classList.toggle('hide',!CAP().admin);$('bMv').classList.toggle('hide',!CAP().admin);$('mCp').textContent='';$('cp').classList.add('on')};
+$('cloud').onclick=()=>{cpDraw();$('bMng').classList.toggle('hide',!CAP().admin);$('bMv').classList.toggle('hide',!CAP().admin);document.querySelectorAll('#cp .adm').forEach(b=>b.classList.toggle('hide',!CAP().admin));$('mCp').textContent='';$('cp').classList.add('on')};
 $('bRef').onclick=async()=>{$('mCp').textContent='Syncing…';const ok=await sync(true);$('mCp').textContent=ok?'✅ Done':'❌ '+cloudMsg;cpDraw();if(ok)route()};
 $('bFull').onclick=async()=>{if(!confirm('Download everything again from the server?\n(Changes waiting on this phone are kept and sent first.)'))return;$('mCp').textContent='Downloading…';const ok=await sync(true,true);$('mCp').textContent=ok?'✅ Done':'❌ '+cloudMsg;cpDraw();if(ok)route()};
 $('bOut').onclick=logout;
@@ -1112,6 +1137,107 @@ Object.assign(window.SHELL,{
     queue('entries',r).then(()=>lRefresh());
     return r.id}
 });
+
+/* =====================================================================
+   12. ADMIN: USERS, VOUCHER RECYCLE BIN, AUDIT LOG  (stage 7a)
+   ===================================================================== */
+const rpc=(f,args)=>api('/rest/v1/rpc/'+f,{method:'POST',body:args||{}});
+let USERS=[];
+const netErr=(e,what)=>e instanceof TypeError?'Internet needed to '+what:e.message;
+async function usLoad(){
+  $('mUs').textContent='Loading…';
+  try{const r=await rpc('admin_list_users');if(!r.ok)throw new Error(r.err);USERS=r.data;usDraw();$('mUs').textContent=USERS.length+' accounts'}
+  catch(e){$('mUs').innerHTML='<span class="er">❌ '+esc(netErr(e,'load users'))+'</span>'}}
+function usDraw(){
+  const VS=VEHICLES.filter(v=>v.active).map(v=>v.id);
+  const chk=(arr,cls)=>[...new Set([...VS,...(arr||[])])].map(x=>`<label class="uv"><input type="checkbox" class="${cls}" value="${esc(x)}"${(arr||[]).includes(x)?' checked':''}> ${esc(x)}</label>`).join('');
+  $('usList').innerHTML=USERS.map(u=>{const self=u.user_id===ME.uid,off=u.active===false;
+    return `<div class="ucard" data-id="${u.user_id}" style="${off?'background:#f3f3f3':''}">
+      <div><b>${esc(u.email)}</b>${self?' (you)':''}${u.role?` <span class="chip">${esc(u.role)}</span>`:' <span class="chip" style="background:#c40000">no role</span>'}${off?' <span class="chip" style="background:#888">Blocked</span>':''}</div>
+      <div style="font-size:12px;color:#555">Last login: ${u.last_sign_in?new Date(u.last_sign_in).toLocaleString('en-GB',{day:'2-digit',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'never'}</div>
+      <div class="ug"><div><label class="f">Name</label><input class="nm" value="${esc(u.full_name||'')}"></div>
+      <div><label class="f">Role</label><select class="rl"${self?' disabled':''}>${['','admin','accountant','driver','assistant'].map(x=>`<option value="${x}"${(u.role||'')===x?' selected':''}>${x?x[0].toUpperCase()+x.slice(1):'— choose —'}</option>`).join('')}</select></div></div>
+      <label class="uv" style="margin:4px 0"><input type="checkbox" class="ac"${off?'':' checked'}${self?' disabled':''}> Active (untick = block this account at once)</label>
+      <div class="dv"${u.role==='driver'?'':' style="display:none"'}><label class="f">Driver Vehicles</label><div class="uvs">${chk(u.vehicles,'vh')}</div></div>
+      <details${(u.report_vehicles||[]).length?' open':''}><summary class="f">Income/Expense Report — View Only (stage 8)</summary><div class="uvs">${chk(u.report_vehicles,'rv')}</div></details>
+      <div style="display:flex;align-items:center;gap:6px;margin-top:4px"><span class="msg um"></span><span class="sp" style="flex:1"></span><button class="b g usv">💾 Save</button></div></div>`}).join('')||'<div class="msg">No accounts.</div>';
+}
+$('usList').addEventListener('change',e=>{if(e.target.classList.contains('rl')){const d=e.target.closest('.ucard');d.querySelector('.dv').style.display=e.target.value==='driver'?'':'none'}});
+$('usList').addEventListener('click',async e=>{
+  const b=e.target.closest('.usv');if(!b)return;const d=b.closest('.ucard'),m=d.querySelector('.um'),role=d.querySelector('.rl').value;
+  if(!role){m.innerHTML='<span class="er">Choose a role.</span>';return}
+  const vs=role==='driver'?[...d.querySelectorAll('.vh:checked')].map(x=>x.value):[],rs=[...d.querySelectorAll('.rv:checked')].map(x=>x.value);
+  if(role==='driver'&&!vs.length){m.innerHTML='<span class="er">A driver needs at least one vehicle.</span>';return}
+  const act=d.querySelector('.ac').checked;
+  if(!act&&!confirm('Block this account? It will stop working at once on every phone.'))return;
+  b.disabled=true;
+  try{const r=await rpc('admin_set_user',{p_user:d.dataset.id,p_name:d.querySelector('.nm').value.trim(),p_role:role,p_active:act,p_vehicles:vs,p_report:rs});
+    if(!r.ok)throw new Error(r.err);await usLoad();
+    const n=$('usList').querySelector(`[data-id="${d.dataset.id}"] .um`);if(n)n.innerHTML='<span class="ok">✅ Saved</span>'}
+  catch(err){m.innerHTML='<span class="er">❌ '+esc(netErr(err,'save'))+'</span>'}finally{b.disabled=false}
+});
+$('bUsR').onclick=usLoad;
+
+/* voucher recycle bin (admin): vouchers deleted from the voucher Records list */
+function vbDraw(){
+  const L=[...VOU.values()].filter(r=>r.deleted_at).sort((a,b)=>String(b.deleted_at).localeCompare(String(a.deleted_at)));
+  $('vbList').innerHTML=L.map(r=>{const d=r.data||{},tr=(d.trips||[]).map(t=>t.t).filter(Boolean)[0]||'';
+    return `<div class="ucard" data-id="${esc(r.id)}"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <b class="num">${esc(r.vehicle_id||'')}</b><span>No. <b class="num">${r.no||'—'}</b>${(+r.cycle||1)>1?' (Cycle '+r.cycle+')':''}</span><span>Dep: <span class="num">${fd(r.dep)||'—'}</span></span>
+      <span class="sp" style="flex:1"></span><button class="b g vbr">♻ Restore</button></div>
+      ${tr?`<div class="ur" style="font-size:14px">${esc(tr)}</div>`:''}
+      <div style="font-size:12px;color:#666">Deleted: ${new Date(r.deleted_at).toLocaleString('en-GB',{day:'2-digit',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit'})}</div></div>`}).join('')||'<div class="msg">The bin is empty.</div>';
+}
+$('vbList').addEventListener('click',async e=>{
+  const b=e.target.closest('.vbr');if(!b)return;const r=VOU.get(b.closest('.ucard').dataset.id);if(!r)return;
+  const dup=[...VOU.values()].find(x=>!x.deleted_at&&x.id!==r.id&&x.vehicle_id===r.vehicle_id&&x.dep&&x.dep===r.dep);
+  if(dup&&!confirm('Another voucher of '+r.vehicle_id+' has the same departure date ('+fd(r.dep)+'). Restore anyway?'))return;
+  await queue('vouchers',{...r,deleted_at:null});vbDraw();
+  $('mVb').innerHTML='<span class="ok">✅ Restored '+esc(r.vehicle_id)+' No. '+(r.no||'—')+'</span>';
+  try{const w=VW();if(w&&w.onVB)w.onVB({vouchers:true})}catch(_){}
+});
+
+/* audit log (admin, read only): who changed what and when */
+const AU={off:0,rows:[]};
+const AUN={entries:'Ledger entry',vouchers:'Voucher',list_items:'List item',money_items:'Amount',vehicles:'Vehicle',ledgers:'Ledger',profiles:'User',user_vehicles:'Driver vehicle',report_grants:'Report access',settings:'Settings'};
+const AUSKIP=new Set(['updated_at','updated_by','created_at','created_by','rev','seq']);
+function auWhat(a){const r=a.new_row||a.old_row||{};
+  if(a.tbl==='entries'){const L=LEDGERS.find(l=>l.id===r.ledger_id);return (L?L.short||L.name:'')+' '+fd(r.edate)+' '+(+r.debit?'Paid '+F(+r.debit):'Rcvd '+F(+r.credit))+' — '+(r.descr||'')}
+  if(a.tbl==='vouchers')return (r.vehicle_id||'')+' No. '+(r.no||'—')+' Dep '+(fd(r.dep)||'—');
+  if(a.tbl==='list_items')return r.list_key+': '+r.value;
+  if(a.tbl==='money_items')return (r.vehicle_id||'')+' '+(r.period||'')+' '+(r.head||'')+' '+F(+r.amount||0);
+  return r.id||r.name||r.full_name||r.vehicle_id||r.key||a.row_id||''}
+function auDiff(a){if(!a.old_row||!a.new_row)return'';const o=a.old_row,n=a.new_row,out=[];
+  for(const k of Object.keys(n)){if(AUSKIP.has(k))continue;
+    if(k==='data'&&typeof n.data==='object'){const od=o.data||{},nd=n.data||{};const ks=[...new Set([...Object.keys(od),...Object.keys(nd)])].filter(x=>JSON.stringify(od[x])!==JSON.stringify(nd[x]));if(ks.length)out.push('data: '+ks.join(', '));continue}
+    if(JSON.stringify(o[k])!==JSON.stringify(n[k]))out.push(k+': '+(o[k]??'—')+' → '+(n[k]??'—'))}
+  return out.join(' | ')}
+async function auLoad(more){
+  if(!more){AU.off=0;AU.rows=[]}
+  $('mAu').textContent='Loading…';
+  try{
+    if(!USERS.length){const u=await rpc('admin_list_users');if(u.ok)USERS=u.data}
+    const us=$('auU'),cur=us.value;us.innerHTML='<option value="">All users</option>'+USERS.map(u=>`<option value="${u.user_id}">${esc(u.full_name||u.email)}</option>`).join('');us.value=cur;
+    let q='/rest/v1/audit_log?select=*&order=id.desc&limit=100&offset='+AU.off;
+    if($('auT').value)q+='&tbl=eq.'+$('auT').value;if(us.value)q+='&user_id=eq.'+us.value;
+    const r=await api(q,{});if(!r.ok)throw new Error(r.err);
+    AU.rows.push(...r.data);AU.off+=r.data.length;$('bAuM').classList.toggle('hide',r.data.length<100);auDraw();
+    $('mAu').textContent=AU.rows.length+' change(s) shown';
+  }catch(e){$('mAu').innerHTML='<span class="er">❌ '+esc(netErr(e,'load the audit log'))+'</span>'}}
+function auDraw(){
+  const who=id=>{const u=USERS.find(x=>x.user_id===id);return u?(u.full_name||u.email):(id?'?':'system')};
+  const col={INSERT:'#2e7d32',UPDATE:'#3880c5',DELETE:'#c40000',SOFT_DELETE:'#c40000',RESTORE:'#b36b00'};
+  $('auList').innerHTML=AU.rows.map(a=>{let act=a.action;if(act==='UPDATE'&&a.old_row&&a.new_row&&a.old_row.deleted_at&&!a.new_row.deleted_at)act='RESTORE';
+    const df=auDiff(a);
+    return `<div class="ucard" style="padding:5px 7px"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px">
+      <span class="num">${new Date(a.at).toLocaleString('en-GB',{day:'2-digit',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit'})}</span>
+      <b>${esc(who(a.user_id))}</b><span class="chip" style="background:${col[act]||'#555'}">${act.replace('_',' ')}</span><span>${esc(AUN[a.tbl]||a.tbl)}</span></div>
+      <div class="ur" style="font-size:14px;unicode-bidi:plaintext;text-align:start">${esc(auWhat(a))}</div>${df?`<div style="font-size:12px;color:#555;word-break:break-word">${esc(df)}</div>`:''}</div>`}).join('')||'<div class="msg">No changes.</div>';
+}
+$('bAuR').onclick=()=>auLoad();$('bAuM').onclick=()=>auLoad(true);$('auT').onchange=()=>auLoad();$('auU').onchange=()=>auLoad();
+$('bUs').onclick=()=>{$('cp').classList.remove('on');$('us').classList.add('on');usLoad()};
+$('bVb').onclick=()=>{$('cp').classList.remove('on');$('mVb').textContent='';vbDraw();$('vbin').classList.add('on')};
+$('bAu').onclick=()=>{$('cp').classList.remove('on');$('aud').classList.add('on');auLoad()};
 
 /* =====================================================================
    7. start
