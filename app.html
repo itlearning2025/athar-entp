@@ -231,6 +231,7 @@ body.vprint #vf{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:100
         <div class="r o"><div class="c l" id="lblEnt">کسٹمر</div><div class="c dd w" id="f-ent" data-k="ent" data-ph="—"></div></div>
         <div class="r o"><div class="c l">معاملہ</div><div class="c dd w" id="f-st" data-k="st" data-ph="—"></div></div>
         <div class="r t2"><div class="c l">گاڑی نمبر</div><div class="c dd n" id="f-veh" data-k="veh" data-ph="—"></div><div class="c l dd" id="f-stage" data-k="stage" data-ph="تاریخ"></div><div class="c pick n" id="crd"><span id="rt" class="pv" data-ph="Date"></span><input type="date" id="f-rd"><button class="xb" id="rx">×</button></div></div>
+        <div class="r o hide" id="rowVou"><div class="c l">واؤچر</div><div class="c" style="display:flex;align-items:center;gap:6px;padding:2px 4px"><select id="f-vou" style="flex:1;min-width:0;font:15px Calibri,Arial,sans-serif;color:#0050ff;border:0;background:transparent"></select><span id="vouH" style="font-size:11px;color:#777;white-space:nowrap"></span></div></div>
         <div class="r t"><div class="c l">بذریعہ</div><div class="c dd" id="f-mode" data-k="mode" data-ph="—"></div><div class="c l">چیک نمبر</div><div class="c n"><input id="f-chk" autocomplete="off"></div></div>
         <div class="r t"><div class="c l">وصولی</div><div class="c n"><input id="f-cr" inputmode="decimal"></div><div class="c l">ادائیگی</div><div class="c n"><input id="f-db" inputmode="decimal"></div></div>
         <div class="r o"><div class="c l" style="flex-direction:column">تفصیل<button class="auto" id="bAuto"><svg width="11" height="11" viewBox="0 0 12 12"><path d="M10 6a4 4 0 1 1-1.2-2.8M10 1.5v2.5H7.5" stroke="#007185" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>Auto</button></div><div class="c"><textarea id="f-desc" rows="3"></textarea></div></div>
@@ -264,6 +265,8 @@ body.vprint #vf{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:100
     <button class="b w hide adm" id="bUs">👥 Users</button>
     <button class="b w hide adm" id="bVb">🗑 Voucher Recycle Bin</button>
     <button class="b w hide adm" id="bAu">📜 Audit Log</button>
+    <button class="b w hide" id="bPd">⚖ Ledger ↔ Voucher Check</button>
+    <button class="b w hide adm" id="bTr">↔ Driver Transfer</button>
   </div>
   <div class="msg" id="mCp"></div>
   <div id="cpFail"></div>
@@ -297,6 +300,21 @@ body.vprint #vf{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:100
   <div class="msg" id="mVb"></div>
   <div id="vbList"></div>
 </div></div>
+<div class="ov" id="pd"><div class="box">
+  <h2>⚖ Ledger ↔ Voucher Check<button class="x" data-close="pd">✕</button></h2>
+  <div id="pdList"></div>
+</div></div>
+<div class="ov" id="trf"><div class="box">
+  <h2>↔ Driver Transfer<button class="x" data-close="trf">✕</button></h2>
+  <div class="ur" style="font-size:15px">ایک گاڑی کے ڈرائیور نے دوسری گاڑی کے ڈرائیور کو رقم دی۔ دونوں واؤچرز میں قطار لکھی جائے گی، لیجر میں کچھ نہیں۔</div>
+  <div class="ug" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0">
+    <div><label class="f">From vehicle (paid)</label><select id="trA"></select></div><div><label class="f">Its voucher</label><select id="trAv"></select></div>
+    <div><label class="f">To vehicle (received)</label><select id="trB"></select></div><div><label class="f">Its voucher</label><select id="trBv"></select></div>
+    <div><label class="f">Date</label><input type="date" id="trD"></div><div><label class="f">Amount</label><input id="trM" inputmode="decimal" class="num"></div>
+    <div style="grid-column:1/-1"><label class="f">Note (optional)</label><input id="trN"></div></div>
+  <div style="display:flex;align-items:center;gap:6px"><span class="msg" id="mTr"></span><span style="flex:1"></span><button class="b g" id="bTrS">💾 Save Transfer</button></div>
+  <h3 style="margin:10px 0 2px;font-size:15px">Latest transfers</h3><div id="trL"></div>
+</div></div>
 <div class="ov" id="aud"><div class="box">
   <h2>📜 Audit Log<button class="x" data-close="aud">✕</button></h2>
   <div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0">
@@ -325,7 +343,7 @@ body.vprint #vf{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:100
 
 <script>
 'use strict';
-const BUILD='s7-2026-12-11a';
+const BUILD='s7-2026-12-15b';
 /* =====================================================================
    0. helpers
    ===================================================================== */
@@ -582,7 +600,7 @@ $('cpFail').onclick=async e=>{const b=e.target.closest('[data-drop]');if(!b)retu
 $('bMng').onclick=()=>{$('cp').classList.remove('on');openLd()};
 $('bMv').onclick=()=>{$('cp').classList.remove('on');openVd()};
 $('rchip').onclick=()=>$('cloud').click();
-$('cloud').onclick=()=>{cpDraw();$('bMng').classList.toggle('hide',!CAP().admin);$('bMv').classList.toggle('hide',!CAP().admin);document.querySelectorAll('#cp .adm').forEach(b=>b.classList.toggle('hide',!CAP().admin));$('mCp').textContent='';$('cp').classList.add('on')};
+$('cloud').onclick=()=>{cpDraw();$('bMng').classList.toggle('hide',!CAP().admin);$('bMv').classList.toggle('hide',!CAP().admin);document.querySelectorAll('#cp .adm').forEach(b=>b.classList.toggle('hide',!CAP().admin));chkBtn();$('mCp').textContent='';$('cp').classList.add('on')};
 $('bRef').onclick=async()=>{$('mCp').textContent='Syncing…';const ok=await sync(true);$('mCp').textContent=ok?'✅ Done':'❌ '+cloudMsg;cpDraw();if(ok)route()};
 $('bFull').onclick=async()=>{if(!confirm('Download everything again from the server?\n(Changes waiting on this phone are kept and sent first.)'))return;$('mCp').textContent='Downloading…';const ok=await sync(true,true);$('mCp').textContent=ok?'✅ Done':'❌ '+cloudMsg;cpDraw();if(ok)route()};
 $('bOut').onclick=logout;
@@ -807,6 +825,7 @@ async function sync(manual,full){
   }finally{
     syncing=false;
     if(ME&&ME.role&&!$('app').classList.contains('hide')){render();lRefresh()}
+    if(CHG.vouchers)setTimeout(()=>{trOrphans().then(reconcile)},50);
     if(CHG.vouchers||CHG.list_items||CHG.money_items){const w={vouchers:CHG.vouchers,lists:CHG.list_items,money:CHG.money_items};try{const f=VW();if(f&&f.onVB)f.onVB(w)}catch(e){}}
     for(const k in CHG)delete CHG[k];
     if(syncAgain){syncAgain=false;syncSoon(300)}
@@ -877,7 +896,7 @@ function chg(id){if(id=='f-cat')onCat();else if(id=='f-ent')onEnt();else desc()}
 function onCat(){const c=V('f-cat');$('lblEnt').textContent=LBL[c]||(c?'نام':'کسٹمر');
  setV('f-ent',arr('ent')[0]);setV('f-st',arr('st')[0]);setV('f-stage',arr('stage')[0]);if(c==DRV)setV('f-veh',V('f-ent'));desc()}
 function onEnt(){if(V('f-cat')==DRV)setV('f-veh',V('f-ent'));desc()}
-function desc(){$('clrt').textContent=LS.editId!=null?'Cancel Edit':'Clear';$('tt').textContent=$('f-time').value;$('dt').textContent=dmy($('f-date').value);$('rt').textContent=dmy($('f-rd').value);$('crd').classList.toggle('dim',!V('f-stage'));$('rx').style.display=$('f-rd').value?'block':'none';
+function desc(){vouRefresh();$('clrt').textContent=LS.editId!=null?'Cancel Edit':'Clear';$('tt').textContent=$('f-time').value;$('dt').textContent=dmy($('f-date').value);$('rt').textContent=dmy($('f-rd').value);$('crd').classList.toggle('dim',!V('f-stage'));$('rx').style.display=$('f-rd').value?'block':'none';
  if(LS.manual)return;const ent=V('f-ent'),stm=V('f-st'),veh=V('f-veh'),stg=V('f-stage'),r=$('f-rd').value,chk=$('f-chk').value.trim(),a=amt('f-cr')||amt('f-db'),p=[ent,stm];
  if(!ent&&!stm)p.push(V('f-cat'));if(veh&&veh!==ent)p.push(veh);if(stg){p.push(stg);if(r)p.push(dmn(r))}
  if(V('f-mode'))p.push('بذریعہ '+V('f-mode'));if(chk)p.push(chk);if(a)p.push('رقم '+a);$('f-desc').value=p.filter(Boolean).join(' ')}
@@ -886,16 +905,17 @@ function aF(e){const x=amt(e.id);e.value=x||''}
 function aB(e){const x=amt(e.id);e.value=x?x.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):''}
 function st(m,t){const s=$('stat');s.textContent=m;s.className=t||''}
 function lBal(){const w=withBal(UI.ledger),b=w.length?w[w.length-1].bal:0;$('bal').innerHTML=nf(b)}
-function clr(){['f-cat','f-ent','f-st','f-stage','f-veh','f-mode'].forEach(i=>setV(i,''));$('lblEnt').textContent='کسٹمر';$('f-date').value=today();$('f-time').value=nowT();$('f-rd').value=$('f-chk').value=$('f-cr').value=$('f-db').value=$('f-desc').value='';LS.manual=false;LS.editId=null;desc()}
+function clr(){['f-cat','f-ent','f-st','f-stage','f-veh','f-mode'].forEach(i=>setV(i,''));$('lblEnt').textContent='کسٹمر';$('f-date').value=today();$('f-time').value=nowT();$('f-rd').value=$('f-chk').value=$('f-cr').value=$('f-db').value=$('f-desc').value='';LS.manual=false;LS.editId=null;if(VS){VS.man=false;VS.key=''}desc()}
 async function lSave(){const cr=amt('f-cr'),db=amt('f-db'),d=$('f-desc').value.trim();
  if(!$('f-date').value)return st('Select a date.','err');if(!cr&&!db)return st('Enter Rcvd or Paid amount.','err');if(!d)return st('Details are empty.','err');
  if(UI.ledger==='all'||!CAP().ledgerForm)return st('Read only.','err');
+ const vsel=$('rowVou').classList.contains('hide')?undefined:$('f-vou').value;
  const up=LS.editId!=null,old=up?ENT.get(LS.editId):null,cat=V('f-cat'),en=V('f-ent'),vh=cat===DRV?en:V('f-veh');
  const r={...(old||{}),id:up?old.id:newId(),ledger_id:up?old.ledger_id:UI.ledger,edate:$('f-date').value,etime:$('f-time').value||nowT(),seq:up?old.seq:Date.now(),
    debit:db,credit:cr,ref:$('f-chk').value.trim(),mode:V('f-mode'),descr:d,category:cat,vehicle_id:VEHICLES.some(v=>v.id===vh)?vh:null,
    extra:{ent:en,st:V('f-st'),stage:V('f-stage'),rd:$('f-rd').value,veh:V('f-veh')},voucher_id:up?old.voucher_id||null:null,rec_id:up?old.rec_id||null:null,deleted_at:null};
  await queue('entries',r);clr();lBal();st(up?'✔ Updated.':'✔ Saved.','ok');lDraw();
- if(r.category===DRV||r.voucher_id){const k=await syncLink(ENT.get(r.id));if(k.msg)st((up?'✔ Updated. ':'✔ Saved. ')+k.msg,k.err?'err':'ok');lDraw()}}
+ if(r.category===DRV||r.voucher_id){const k=await syncLink(ENT.get(r.id),vsel);if(k.msg)st((up?'✔ Updated. ':'✔ Saved. ')+k.msg,k.err?'err':'ok');lDraw()}}
 function clock(){closeDD();const c=($('f-time').value||nowT()).split(':');let H=+c[0],Mi=+c[1],mode='h';
  const o=document.createElement('div');o.className='mo';o.innerHTML='<div class="mx ck"><div class="cd"><b id="ch"></b>:<b id="cm"></b></div><svg id="cs" viewBox="0 0 220 220" width="220" height="220"></svg><div class="bt"><button data-a="n">Now</button><button data-a="x">Cancel</button><button class="b1" data-a="o">OK</button></div></div>';
  document.body.appendChild(o);const svg=o.querySelector('#cs'),q=s=>o.querySelector(s),pos=(r,a)=>[110+r*Math.sin(a*Math.PI/180),110-r*Math.cos(a*Math.PI/180)];
@@ -945,7 +965,7 @@ async function lEdit(id){const r=ENT.get(id);if(!r)return;const n=withBal(r.ledg
  setV('f-cat',r.category);$('lblEnt').textContent=LBL[r.category]||(r.category?'نام':'کسٹمر');
  setV('f-ent',x.ent||(r.category===DRV?r.vehicle_id:''));setV('f-st',x.st||'');setV('f-stage',x.stage||'');setV('f-veh',x.veh||r.vehicle_id||'');setV('f-mode',r.mode);
  $('f-date').value=r.edate;$('f-time').value=r.etime||'';$('f-rd').value=x.rd||'';$('f-chk').value=r.ref||'';$('f-cr').value=r.credit||'';$('f-db').value=r.debit||'';aB($('f-cr'));aB($('f-db'));$('f-desc').value=r.descr;
- LS.manual=true;desc();UI.view='form';render();st('Editing entry #'+(n?n.i+1:''))}
+ LS.manual=true;VS.man=false;VS.key='';desc();if(r.category===DRV&&!$('rowVou').classList.contains('hide')){$('f-vou').value=r.voucher_id&&[...$('f-vou').options].some(o=>o.value===r.voucher_id)?r.voucher_id:(x.vp||!r.voucher_id?'next':$('f-vou').value);VS.man=true;vouHint()}UI.view='form';render();st('Editing entry #'+(n?n.i+1:''))}
 async function lDelAll(){const L=LEDGERS.find(l=>l.id===UI.ledger);if(!L)return;
  const rows=[...ENT.values()].filter(r=>r.ledger_id===L.id&&!r.deleted_at);if(!rows.length)return mb('No entries to delete.');
  const v=await mb('Enter the password to delete ALL '+rows.length+' entries of "'+L.name+'":\n(They go to the Recycle Bin.)',0,1);if(v===null)return;
@@ -978,7 +998,7 @@ function lShow(){
 function lRefresh(){if(UI.mode!=='l')return;if(UI.ledger!=='all'&&!$('lForm').classList.contains('hide'))lBal();lDraw()}
 
 /* ---------- events ---------- */
-$('f-date').onchange=desc;$('f-rd').onchange=desc;
+$('f-date').onchange=desc;$('f-vou').onchange=()=>{VS.man=true;vouHint()};$('f-rd').onchange=desc;
 ['f-date','f-rd'].forEach(i=>$(i).addEventListener('click',e=>{try{e.target.showPicker()}catch(x){e.target.focus()}}));$('f-chk').oninput=desc;
 $('rx').onclick=e=>{e.stopPropagation();$('f-rd').value='';desc()};
 $('tcell').onclick=e=>{e.stopPropagation();clock()};
@@ -1010,7 +1030,7 @@ window.VB={
   get:async id=>{const r=VOU.get(id);return r&&!r.deleted_at?vOut(r):undefined},
   put:async v=>{if(!CAP().voucherForm)return;const old=VOU.get(v.id);
     if(old&&!CAP().admin)return;                                   // saved vouchers are locked for driver / accountant
-    await queue('vouchers',{id:v.id,vehicle_id:vValid(v.gari)?v.gari:null,dep:v.dep||null,data:v,locked:true,deleted_at:null})},
+    await queue('vouchers',{id:v.id,vehicle_id:vValid(v.gari)?v.gari:null,dep:v.dep||null,data:v,locked:true,deleted_at:null});setTimeout(()=>{trOrphans().then(reconcile)},300)},
   del:async id=>{if(!CAP().admin)return;const r=VOU.get(id);if(r)await queue('vouchers',{...r,deleted_at:new Date().toISOString()})},
   kget:async k=>{
     if(k==='lists'){const o={gari:myVehicles().map(v=>v.id)};VL.forEach(x=>o[x]=listOf('v.'+x));return o}
@@ -1087,39 +1107,151 @@ function vfApply(){const w=VW();if(!w)return;const want=CAP().voucherForm?'form'
    - voucher -> ledger only by the voucher's "Copy to" button (SHELL.toLedger); voucher changes never touch the ledger
    ===================================================================== */
 const lnameOf=id=>{const l=LEDGERS.find(x=>x.id===id);return l?l.name:''};
-function latestVoucher(veh){return[...VOU.values()].filter(r=>!r.deleted_at&&r.vehicle_id===veh)
-  .sort((a,b)=>String(b.dep||'').localeCompare(String(a.dep||''))||(+b.cycle||0)-(+a.cycle||0)||(+b.no||0)-(+a.no||0))[0]}
+const dAdd=(s,n)=>{const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const vRet=r=>(r.data&&r.data.ret)||r.dep;
+const vOrd=(x,y)=>String(x.dep).localeCompare(String(y.dep))||(+x.cycle||0)-(+y.cycle||0)||(+x.no||0)-(+y.no||0);
+const vehVouchers=veh=>[...VOU.values()].filter(r=>!r.deleted_at&&r.vehicle_id===veh&&r.dep).sort(vOrd);
+const vLabel=r=>'No. '+(r.no||'—')+'  '+fd(r.dep)+' → '+fd(vRet(r));
+/* best guess for a driver amount (admin can change it in the form):
+   date inside a trip (departure ≤ date < arrival) → that trip;  otherwise (arrival day or between trips)
+   → the NEXT trip: the first voucher departing on/after the date, or "waiting" if it is not made yet */
+function voucherFor(veh,date){
+  const L=vehVouchers(veh);
+  const inT=L.filter(r=>date>=r.dep&&date<vRet(r));
+  if(inT.length)return inT[inT.length-1];
+  return L.find(r=>r.dep>=date)||null}
 const blankRec=d=>{if(!Array.isArray(d.rec))d.rec=[];return d};
-const recEmpty=x=>!(+x.a)&&!x.d&&!x.t&&!x.lk;
+const recEmpty=x=>!(+x.a)&&!x.d&&!x.t&&!x.lk&&!x.tr;
 /* change one voucher's data; if it is open (unsaved) in the voucher screen, change that copy instead */
 async function vPatch(vrow,fn){
   const w=VW();
   if(w&&w.VAPI&&w.VAPI.patchIfOpen(vrow.id,v=>fn(blankRec(v))))return 'open';
-  const data=blankRec(JSON.parse(JSON.stringify(vrow.data||{})));fn(data);
-  await queue('vouchers',{...vrow,data});
+  const cur=VOU.get(vrow.id)||vrow;
+  const data=blankRec(JSON.parse(JSON.stringify(cur.data||{})));fn(data);
+  await queue('vouchers',{...cur,data});
   try{if(w&&w.onVB)w.onVB({vouchers:true})}catch(e){}
   return 'saved'}
-function rmRow(d,e){const k=d.rec.findIndex(x=>(e.rec_id&&x.id===e.rec_id)||x.lk===e.id);if(k>=0){d.rec.splice(k,1);if(!d.rec.length)d.rec.push({a:0,d:'',t:''})}}
-/* returns {msg, err} — e is the entry as it is now (after save / delete) */
-async function syncLink(e){
+const isMine=(x,e)=>(e.rec_id&&x.id===e.rec_id)||x.lk===e.id;
+/* remove the entry's row; a row the driver / accountant typed himself (adopted) is only unlinked */
+function rmRow(d,e){const k=d.rec.findIndex(x=>isMine(x,e));if(k<0)return;const x=d.rec[k];
+  if(x.ad){delete x.lk;delete x.ll;delete x.lm;delete x.ad;return}
+  d.rec.splice(k,1);if(!d.rec.length)d.rec.push({a:0,d:'',t:''})}
+const near=(a,b)=>!a||!b||(a>=dAdd(b,-1)&&a<=dAdd(b,1));
+/* sel: undefined = keep the current voucher if still valid, else best guess;  'next' = wait for the next trip;  voucher id = that voucher */
+async function syncLink(e,sel){
   if(!CAP().admin)return{msg:''};
   const drv=e.category===DRV&&e.vehicle_id&&!e.deleted_at,amt=rd((+e.debit||0)-(+e.credit||0));
   const row=()=>({a:amt,d:e.edate,t:e.descr,lk:e.id,ll:lnameOf(e.ledger_id),lm:e.mode||''});
-  if(e.voucher_id){
-    const v=VOU.get(e.voucher_id),live=v&&!v.deleted_at;
-    if(live&&drv&&v.vehicle_id===e.vehicle_id&&(v.data.rec||[]).some(x=>(e.rec_id&&x.id===e.rec_id)||x.lk===e.id)){
-      await vPatch(v,d=>{const r=d.rec.find(x=>(e.rec_id&&x.id===e.rec_id)||x.lk===e.id);Object.assign(r,row())});
-      return{msg:'→ Voucher #'+(v.no||'—')+' ('+v.vehicle_id+') updated.'}}
-    if(live)await vPatch(v,d=>rmRow(d,e));
-    if(!drv){await queue('entries',{...ENT.get(e.id),voucher_id:null,rec_id:null});return{msg:live?'Voucher row removed.':''}}
+  const curV=e.voucher_id&&VOU.get(e.voucher_id),live=curV&&!curV.deleted_at;
+  let tgt=null;
+  if(drv){
+    if(sel==='next')tgt=null;
+    else if(sel){tgt=VOU.get(sel);if(tgt&&(tgt.deleted_at||tgt.vehicle_id!==e.vehicle_id))tgt=null}
+    else if(live&&curV.vehicle_id===e.vehicle_id)tgt=curV;
+    else if(e.extra&&e.extra.vp)tgt=voucherFor(e.vehicle_id,e.edate);   // waiting: only a voucher of the next trip may take it
+    else tgt=voucherFor(e.vehicle_id,e.edate);
   }
-  if(!drv)return{msg:''};
-  const v=latestVoucher(e.vehicle_id);
-  if(!v){if(e.voucher_id)await queue('entries',{...ENT.get(e.id),voucher_id:null,rec_id:null});return{err:1,msg:'No saved voucher for '+e.vehicle_id+' — kept in ledger only.'}}
-  const rid=newId();
-  const how=await vPatch(v,d=>{const r={id:rid,...row()};const k=d.rec.findIndex(recEmpty);if(k>=0)d.rec[k]=r;else d.rec.push(r)});
-  await queue('entries',{...ENT.get(e.id),voucher_id:v.id,rec_id:rid});
-  return{msg:'→ Voucher #'+(v.no||'—')+' ('+v.vehicle_id+')'+(how==='open'?' — this voucher is open with unsaved changes: press Save there.':'.')}}
+  if(live){
+    if(tgt&&tgt.id===curV.id&&(curV.data.rec||[]).some(x=>isMine(x,e))){
+      await vPatch(curV,d=>{const r=d.rec.find(x=>isMine(x,e));const ad=r.ad,t=r.t;Object.assign(r,row());if(ad){r.ad=1;r.t=t||r.t}});
+      await setPend(e,0);
+      return{msg:'→ Voucher #'+(curV.no||'—')+' ('+curV.vehicle_id+') updated.'}}
+    await vPatch(curV,d=>rmRow(d,e));
+  }
+  if(e.voucher_id)await queue('entries',{...ENT.get(e.id),voucher_id:null,rec_id:null});
+  if(!drv){await setPend(e,0);return{msg:live?'Voucher row removed.':''}}
+  if(!tgt){await setPend(e,1);
+    return{err:sel!=='next',msg:'⏳ Waiting for the next voucher of '+e.vehicle_id+' — it goes in automatically when that voucher is saved.'}}
+  /* same amount already typed in that voucher (by driver / accountant) within ±1 day → link that row instead of adding a 2nd one */
+  let rid=null,how,adopt=false;
+  const twin=((tgt.data&&tgt.data.rec)||[]).find(x=>!x.lk&&!x.tr&&x.id&&rd(+x.a||0)===amt&&amt!==0&&near(x.d,e.edate));
+  if(twin){rid=twin.id;adopt=true;
+    how=await vPatch(tgt,d=>{const r=d.rec.find(x=>x.id===rid);Object.assign(r,{lk:e.id,ll:lnameOf(e.ledger_id),lm:e.mode||'',ad:1,d:r.d||e.edate})})}
+  else{rid=newId();how=await vPatch(tgt,d=>{const r={id:rid,...row()};const k=d.rec.findIndex(recEmpty);if(k>=0)d.rec[k]=r;else d.rec.push(r)})}
+  const c=ENT.get(e.id),x={...(c.extra||{})};delete x.vp;
+  await queue('entries',{...c,extra:x,voucher_id:tgt.id,rec_id:rid});
+  return{msg:'→ Voucher #'+(tgt.no||'—')+' ('+tgt.vehicle_id+')'+(adopt?' — the same amount was already written there, so that row was linked (not added twice)':'')+(how==='open'?' — this voucher is open with unsaved changes: press Save there.':'.')}}
+async function setPend(e,p){const c=ENT.get(e.id);if(!c)return;const x={...(c.extra||{})},was=!!x.vp;
+  if(p)x.vp=1;else delete x.vp;if(was===!!p)return;await queue('entries',{...c,extra:x})}
+
+/* ---------- ledger form: which voucher? (admin, category ڈرائیور) ---------- */
+var VS={key:'',man:false};
+function vouRefresh(force){
+  const row=$('rowVou');if(!row||!VS||!ME)return;
+  const veh=V('f-cat')===DRV?V('f-ent'):'',ok=CAP().admin&&veh&&VEHICLES.some(v=>v.id===veh);
+  row.classList.toggle('hide',!ok);if(!ok){VS.key='';return}
+  const date=$('f-date').value||today(),key=veh+'|'+date;
+  if(key===VS.key&&!force)return;
+  const keep=VS.man&&VS.key.split('|')[0]===veh?$('f-vou').value:null;VS.key=key;
+  const L=vehVouchers(veh),g=voucherFor(veh,date),ed=LS.editId!=null?ENT.get(LS.editId):null;
+  const show=L.slice(-8);if(ed&&ed.voucher_id&&!show.some(r=>r.id===ed.voucher_id)&&VOU.get(ed.voucher_id))show.unshift(VOU.get(ed.voucher_id));
+  $('f-vou').innerHTML='<option value="next">⏳ Next trip — voucher not made yet</option>'+show.slice().reverse().map(r=>`<option value="${esc(r.id)}">${esc(vLabel(r))}</option>`).join('');
+  $('f-vou').value=keep&&[...$('f-vou').options].some(o=>o.value===keep)?keep:(g?g.id:'next');
+  vouHint()}
+function vouHint(){const g=voucherFor(V('f-ent'),$('f-date').value||today());$('vouH').textContent=$('f-vou').value===(g?g.id:'next')?'(suggested)':'(your choice)'}
+
+/* ---------- reconcile: waiting amounts + double rows (admin; runs whenever vouchers change) ---------- */
+const pendList=()=>[...ENT.values()].filter(e=>!e.deleted_at&&e.extra&&e.extra.vp&&e.category===DRV&&e.vehicle_id);
+let recBusy=false;
+async function reconcile(){
+  if(recBusy||!ME||!CAP().admin)return 0;recBusy=true;let n=0,m=0;
+  try{
+    for(const e of pendList()){const v=voucherFor(e.vehicle_id,e.edate);if(v){const k=await syncLink(ENT.get(e.id));if(!k.err)n++}}
+    /* a row the app added from the ledger + the same amount typed later by the driver (±1 day) → keep the driver's row, linked */
+    for(const v of [...VOU.values()].filter(r=>!r.deleted_at)){
+      const R=(v.data&&v.data.rec)||[];const pairs=[];const used=new Set();
+      for(const a of R){if(!a.lk||a.ad||a.tr)continue;
+        const b=R.find(x=>x!==a&&!x.lk&&!x.tr&&x.id&&!used.has(x.id)&&rd(+x.a||0)===rd(+a.a||0)&&+a.a&&near(x.d,a.d));
+        if(b){used.add(b.id);pairs.push([a,b])}}
+      if(!pairs.length)continue;
+      await vPatch(v,d=>{for(const[a,b]of pairs){const B=d.rec.find(x=>x.id===b.id),k=d.rec.findIndex(x=>x.id===a.id);if(!B||k<0)continue;
+        Object.assign(B,{lk:a.lk,ll:a.ll,lm:a.lm,ad:1,d:B.d||a.d});d.rec.splice(k,1)}});
+      for(const[a,b]of pairs){const e=ENT.get(a.lk);if(e)await queue('entries',{...e,rec_id:b.id});m++}
+    }
+  }finally{recBusy=false}
+  if(n||m){lBal();lDraw();cloud('ok',(n?n+' waiting amount(s) moved into vouchers. ':'')+(m?m+' double row(s) joined.':''))}
+  chkBtn();return n+m}
+
+/* ---------- ⚖ ledger ↔ voucher check (admin, accountant, assistant: view) ---------- */
+function chkData(){
+  const free=[];
+  for(const v of [...VOU.values()].filter(r=>!r.deleted_at))for(const x of ((v.data&&v.data.rec)||[]))if(+x.a&&!x.lk&&!x.tr)free.push({v,x});
+  free.sort((a,b)=>String(a.x.d||a.v.dep).localeCompare(String(b.x.d||b.v.dep)));
+  return{wait:pendList().sort((a,b)=>String(a.edate).localeCompare(String(b.edate))),free}}
+function chkBtn(){const b=$('bPd');if(!b)return;const c=CAP();if(!c.ledgers){b.classList.add('hide');return}
+  const d=chkData(),n=d.wait.length+d.free.length;b.classList.remove('hide');b.textContent='⚖ Ledger ↔ Voucher Check'+(n?' ('+n+')':'');b.style.background=n?'#fff3cd':''}
+function pdDraw(){const d=chkData();
+  $('pdList').innerHTML='<h3 style="margin:8px 0 2px;font-size:15px">⏳ In a ledger, not in a voucher yet ('+d.wait.length+')</h3>'
+   +(d.wait.map(e=>`<div class="ucard"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b class="num">${esc(e.vehicle_id)}</b><span class="num">${fd(e.edate)}</span>${nf((+e.debit||0)-(+e.credit||0))}<span>${esc(lnameOf(e.ledger_id))}</span></div><div class="ur" style="font-size:14px">${esc(e.descr||'')}</div></div>`).join('')||'<div class="msg">None.</div>')
+   +'<h3 style="margin:12px 0 2px;font-size:15px">✍ In a voucher, not in any ledger ('+d.free.length+')</h3><div class="msg" style="color:#555">Amounts the driver / accountant wrote in the voucher\'s receipt section with no ledger entry. When admin makes the ledger entry (same amount, same date ±1 day, same voucher), they join automatically.</div>'
+   +(d.free.map(({v,x})=>`<div class="ucard"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b class="num">${esc(v.vehicle_id)}</b><span>No. <b class="num">${v.no||'—'}</b></span><span class="num">${fd(x.d)||'—'}</span>${nf(+x.a)}</div><div class="ur" style="font-size:14px">${esc(x.t||'')}</div></div>`).join('')||'<div class="msg">None.</div>')}
+
+/* ---------- ↔ driver transfer (admin): one driver pays another; no ledger entry ---------- */
+function trOpts(sid,veh,date){const L=vehVouchers(veh),g=voucherFor(veh,date)||L[L.length-1];
+  $(sid).innerHTML=L.slice(-8).reverse().map(r=>`<option value="${esc(r.id)}">${esc(vLabel(r))}</option>`).join('')||'<option value="">— no voucher of this vehicle —</option>';
+  if(g)$(sid).value=g.id}
+function trInit(){const vs=VEHICLES.filter(v=>v.active).map(v=>`<option>${esc(v.id)}</option>`).join('');
+  $('trA').innerHTML=vs;$('trB').innerHTML=vs;if($('trB').options.length>1)$('trB').selectedIndex=1;$('trD').value=today();$('trM').value='';$('trN').value='';trRef();trList()}
+function trRef(){trOpts('trAv',$('trA').value,$('trD').value);trOpts('trBv',$('trB').value,$('trD').value)}
+async function trSave(){
+  const A=$('trA').value,B=$('trB').value,a=amt('trM'),d=$('trD').value,va=VOU.get($('trAv').value),vb=VOU.get($('trBv').value),note=$('trN').value.trim();
+  const msg=t=>$('mTr').innerHTML=t;
+  if(A===B)return msg('<span class="er">Choose two different vehicles.</span>');
+  if(!(a>0))return msg('<span class="er">Write the amount.</span>');if(!d)return msg('<span class="er">Choose the date.</span>');
+  if(!va||!vb)return msg('<span class="er">Both vehicles need a saved voucher. Save the voucher first.</span>');
+  const tid=newId(),ra=newId(),rb=newId(),nt=note?' — '+note:'';
+  await vPatch(va,x=>{const r={id:ra,a:-a,d,t:B+' کے ڈرائیور کو ادا کیے'+nt,tr:tid,tv:vb.id};const k=x.rec.findIndex(recEmpty);if(k>=0)x.rec[k]=r;else x.rec.push(r)});
+  await vPatch(vb,x=>{const r={id:rb,a:a,d,t:A+' کے ڈرائیور سے وصول'+nt,tr:tid,tv:va.id};const k=x.rec.findIndex(recEmpty);if(k>=0)x.rec[k]=r;else x.rec.push(r)});
+  $('trM').value='';$('trN').value='';msg('<span class="ok">✅ '+esc(A)+' → '+esc(B)+' '+F(a)+' written in both vouchers.</span>');trList()}
+function trAll(){const m=new Map();for(const v of [...VOU.values()].filter(r=>!r.deleted_at))for(const x of ((v.data&&v.data.rec)||[]))if(x.tr){const o=m.get(x.tr)||{};if(+x.a<0)o.from={v,x};else o.to={v,x};m.set(x.tr,o)}
+  return[...m.entries()].map(([id,o])=>({id,...o})).sort((p,q)=>String(((q.from||q.to).x.d)).localeCompare(String(((p.from||p.to).x.d))))}
+function trList(){$('trL').innerHTML=trAll().slice(0,30).map(t=>{const f=t.from,o=t.to,x=(f||o).x;
+  return `<div class="ucard" data-tr="${esc(t.id)}"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="num">${fd(x.d)}</span><b class="num">${esc(f?f.v.vehicle_id:'?')}</b> → <b class="num">${esc(o?o.v.vehicle_id:'?')}</b>${nf(Math.abs(+x.a))}<span class="sp" style="flex:1"></span><button class="b r trd">🗑 Delete</button></div>
+  <div style="font-size:12px;color:#555">Vouchers: ${f?'No. '+(f.v.no||'—'):'—'} / ${o?'No. '+(o.v.no||'—'):'—'}</div></div>`}).join('')||'<div class="msg">No transfers yet.</div>'}
+async function trDel(tid){for(const v of [...VOU.values()].filter(r=>!r.deleted_at&&((r.data&&r.data.rec)||[]).some(x=>x.tr===tid)))
+  await vPatch(v,d=>{d.rec=d.rec.filter(x=>x.tr!==tid);if(!d.rec.length)d.rec.push({a:0,d:'',t:''})})}
+/* a transfer row deleted inside one voucher (admin) → remove its partner row too */
+async function trOrphans(){if(!CAP().admin)return;const all=trAll();for(const t of all)if(!t.from||!t.to)await trDel(t.id)}
 
 /* voucher -> ledger ("Copy to" button in the voucher's receipt rows; admin only) */
 Object.assign(window.SHELL,{
@@ -1128,6 +1260,7 @@ Object.assign(window.SHELL,{
   ledgerHas:id=>{const r=ENT.get(id);return !!(r&&!r.deleted_at)},
   toLedger:o=>{
     if(!CAP().admin){alert('صرف ایڈمن لیجر میں درج کر سکتا ہے۔');return o.id||null}
+    {const v=o.vk&&VOU.get(o.vk.vid),x=v&&((v.data&&v.data.rec)||[]).find(q=>q.id===o.vk.rid);if(x&&x.tr){alert('یہ ڈرائیور سے ڈرائیور منتقلی ہے — اس کی لیجر انٹری نہیں بنتی۔');return o.id||null}}
     const L=visLedgers().find(l=>l.name===o.lname)||LEDGERS.find(l=>l.id==='cash')||visLedgers()[0];
     const old=o.id?ENT.get(o.id):null,amt=Math.abs(+o.amt||0),pay=(+o.amt||0)>0;
     const r={...(old||{}),id:old?old.id:newId(),ledger_id:L.id,edate:o.date,etime:old?old.etime:nowT(),seq:old?old.seq:Date.now(),
@@ -1237,6 +1370,10 @@ function auDraw(){
 $('bAuR').onclick=()=>auLoad();$('bAuM').onclick=()=>auLoad(true);$('auT').onchange=()=>auLoad();$('auU').onchange=()=>auLoad();
 $('bUs').onclick=()=>{$('cp').classList.remove('on');$('us').classList.add('on');usLoad()};
 $('bVb').onclick=()=>{$('cp').classList.remove('on');$('mVb').textContent='';vbDraw();$('vbin').classList.add('on')};
+$('bPd').onclick=()=>{$('cp').classList.remove('on');pdDraw();$('pd').classList.add('on')};
+$('bTr').onclick=()=>{$('cp').classList.remove('on');$('mTr').textContent='';trInit();$('trf').classList.add('on')};
+['trA','trB','trD'].forEach(i=>$(i).onchange=trRef);$('bTrS').onclick=trSave;
+$('trL').addEventListener('click',async e=>{const b=e.target.closest('.trd');if(!b)return;if(!confirm('Delete this transfer from BOTH vouchers?'))return;await trDel(b.closest('[data-tr]').dataset.tr);trList();$('mTr').innerHTML='<span class="ok">✅ Deleted from both vouchers.</span>'});
 $('bAu').onclick=()=>{$('cp').classList.remove('on');$('aud').classList.add('on');auLoad()};
 
 /* =====================================================================
