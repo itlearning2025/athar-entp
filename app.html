@@ -314,18 +314,21 @@ body.vprint #vf{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:100
     <div><label class="f">عہدہ (Designation)</label><select id="sp-designation"><option value="driver">ڈرائیور (Driver)</option><option value="cleaner">کلینر (Cleaner)</option></select></div>
     <div><label class="f">پورا نام (Full name)</label><input id="sp-full_name" class="ur"></div>
     <div><label class="f">والد کا نام (Father's name)</label><input id="sp-father_name" class="ur"></div>
-    <div><label class="f">شناختی کارڈ نمبر (CNIC)</label><input id="sp-cnic" class="num" inputmode="numeric" placeholder="12345-1234567-1"></div>
-    <div><label class="f">موبائل (Mobile)</label><input id="sp-mobile" class="num" inputmode="tel" placeholder="03xx-xxxxxxx"></div>
-    <div><label class="f">رشتہ دار کا نام (Relative)</label><input id="sp-rel_name" class="ur"></div>
-    <div><label class="f">رشتہ (Relation)</label><input id="sp-rel_relation" class="ur" placeholder="بھائی، والد…"></div>
-    <div><label class="f">رشتہ دار کا موبائل</label><input id="sp-rel_mobile" class="num" inputmode="tel"></div>
-    <div><label class="f">ملازمت کی تاریخ (Joined)</label><input type="date" id="sp-joined_on"></div>
-    <div class="w2"><label class="f">مکمل پتہ (Address)</label><textarea id="sp-address" class="ur" rows="2"></textarea></div>
-    <div class="w2"><label class="f">پچھلی ملازمت (Previous employer)</label><textarea id="sp-prev_employer" class="ur" rows="2"></textarea></div>
-    <div class="w2"><label class="f">نوٹ (Notes)</label><textarea id="sp-notes" class="ur" rows="2"></textarea></div>
-    <div><label class="uv" style="margin-top:22px"><input type="checkbox" id="sp-left"> چھوڑ گیا (Left)</label></div>
-    <div><label class="f">چھوڑنے کی تاریخ (Left on)</label><input type="date" id="sp-left_on"></div>
+    <div><label class="f">شہر (City)</label><input id="sp-city" class="ur"></div>
+    <div class="sx ad"><label class="uv" style="margin-top:22px"><input type="checkbox" id="sp-verified"> ✔ Verified (تصدیق شدہ)</label></div>
+    <div class="sx"><label class="f">شناختی کارڈ نمبر (CNIC)</label><input id="sp-cnic" class="num" inputmode="numeric" placeholder="12345-1234567-1"></div>
+    <div class="sx"><label class="f">موبائل (Mobile)</label><input id="sp-mobile" class="num" inputmode="tel" placeholder="03xx-xxxxxxx"></div>
+    <div class="sx"><label class="f">رشتہ دار کا نام (Relative)</label><input id="sp-rel_name" class="ur"></div>
+    <div class="sx"><label class="f">رشتہ (Relation)</label><input id="sp-rel_relation" class="ur" placeholder="بھائی، والد…"></div>
+    <div class="sx"><label class="f">رشتہ دار کا موبائل</label><input id="sp-rel_mobile" class="num" inputmode="tel"></div>
+    <div class="sx"><label class="f">ملازمت کی تاریخ (Joined)</label><input type="date" id="sp-joined_on"></div>
+    <div class="w2 sx"><label class="f">مکمل پتہ (Address)</label><textarea id="sp-address" class="ur" rows="2"></textarea></div>
+    <div class="w2 sx"><label class="f">پچھلی ملازمت (Previous employer)</label><textarea id="sp-prev_employer" class="ur" rows="2"></textarea></div>
+    <div class="w2 sx"><label class="f">نوٹ (Notes)</label><textarea id="sp-notes" class="ur" rows="2"></textarea></div>
+    <div class="sx"><label class="uv" style="margin-top:22px"><input type="checkbox" id="sp-left"> چھوڑ گیا (Left)</label></div>
+    <div class="sx"><label class="f">چھوڑنے کی تاریخ (Left on)</label><input type="date" id="sp-left_on"></div>
   </div>
+  <div class="ur hide" id="spDrvNote" style="font-size:14px;color:#555;margin-top:6px">ڈرائیور صرف بنیادی معلومات لکھ سکتا ہے۔ شناختی کارڈ، موبائل اور تصویریں ایڈمن درج کرے گا۔</div>
   <div class="phs">
     <div class="ph" data-k="photo"><div class="pt">📷 تصویر (Photo)</div><div class="pi"></div><div class="pb"><button class="b sm pc">📷 Choose</button><button class="b r sm pd">🗑</button></div></div>
     <div class="ph" data-k="cnic_front"><div class="pt">🪪 شناختی کارڈ — سامنے</div><div class="pi"></div><div class="pb"><button class="b sm pc">📷 Choose</button><button class="b r sm pd">🗑</button></div></div>
@@ -389,7 +392,7 @@ body.vprint #vf{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:100
 
 <script>
 'use strict';
-const BUILD='s7-2026-12-15c';
+const BUILD='s7-2026-12-15d';
 /* =====================================================================
    0. helpers
    ===================================================================== */
@@ -475,6 +478,8 @@ const CAP=()=>{const r=ME&&ME.role;return{
   ledgerForm:r==='admin',
   voucherForm:['admin','accountant','driver'].includes(r),
   staffFull:['admin','accountant'].includes(r),
+  staffView:['admin','accountant','driver'].includes(r),
+  staffAdd:['admin','driver'].includes(r),
   admin:r==='admin'}};
 const ROLE_UR={admin:'ایڈمن',accountant:'اکاؤنٹنٹ',driver:'ڈرائیور',assistant:'اسسٹنٹ'};
 let cloudState='idle',cloudMsg='';
@@ -647,7 +652,7 @@ $('cpFail').onclick=async e=>{const b=e.target.closest('[data-drop]');if(!b)retu
 $('bMng').onclick=()=>{$('cp').classList.remove('on');openLd()};
 $('bMv').onclick=()=>{$('cp').classList.remove('on');openVd()};
 $('rchip').onclick=()=>$('cloud').click();
-$('cloud').onclick=()=>{cpDraw();$('bMng').classList.toggle('hide',!CAP().admin);$('bMv').classList.toggle('hide',!CAP().admin);document.querySelectorAll('#cp .adm').forEach(b=>b.classList.toggle('hide',!CAP().admin));$('bSt').classList.toggle('hide',!CAP().staffFull);chkBtn();$('mCp').textContent='';$('cp').classList.add('on')};
+$('cloud').onclick=()=>{cpDraw();$('bMng').classList.toggle('hide',!CAP().admin);$('bMv').classList.toggle('hide',!CAP().admin);document.querySelectorAll('#cp .adm').forEach(b=>b.classList.toggle('hide',!CAP().admin));$('bSt').classList.toggle('hide',!CAP().staffView);chkBtn();$('mCp').textContent='';$('cp').classList.add('on')};
 $('bRef').onclick=async()=>{$('mCp').textContent='Syncing…';const ok=await sync(true);$('mCp').textContent=ok?'✅ Done':'❌ '+cloudMsg;cpDraw();if(ok)route()};
 $('bFull').onclick=async()=>{if(!confirm('Download everything again from the server?\n(Changes waiting on this phone are kept and sent first.)'))return;$('mCp').textContent='Downloading…';const ok=await sync(true,true);$('mCp').textContent=ok?'✅ Done':'❌ '+cloudMsg;cpDraw();if(ok)route()};
 $('bOut').onclick=logout;
@@ -772,13 +777,13 @@ let lastSync='',syncing=false,syncAgain=false,syncT=null;
 const CHG={};                 // which tables changed during this sync (to refresh the voucher frame)
 const ECOLS=['id','ledger_id','edate','etime','seq','debit','credit','ref','mode','descr','category','vehicle_id','extra','voucher_id','rec_id','deleted_at'];
 const LCOLS=['list_key','value','sort','deleted_at'];
-const SCOLS=['id','full_name','short_name','father_name','cnic','mobile','rel_name','rel_relation','rel_mobile','address','prev_employer','designation','active','joined_on','left_on','notes','photo','cnic_front','cnic_back','deleted_at'];
+const SCOLS=['id','full_name','short_name','father_name','cnic','mobile','rel_name','rel_relation','rel_mobile','address','prev_employer','designation','active','joined_on','left_on','notes','photo','cnic_front','cnic_back','city','verified','created_by','deleted_at'];
 const TB={
   list_items: {path:'list_items', conf:'list_key,value',order:'updated_at.asc,list_key.asc,value.asc',key:r=>r.list_key+'\u0001'+r.value,cols:LCOLS},
   vouchers:   {path:'vouchers',   conf:'id',order:'updated_at.asc,id.asc',key:r=>r.id,map:VOU,cols:['id','vehicle_id','dep','data','locked','deleted_at']},
   entries:    {path:'entries',    conf:'id',order:'updated_at.asc,id.asc',key:r=>r.id,map:ENT,cols:ECOLS},
   money_items:{path:'money_items',conf:'id',order:'updated_at.asc,id.asc',key:r=>r.id,map:MI, cols:['id','kind','vehicle_id','period','sub','head','amount','deleted_at']},
-  staff:      {get path(){return CAP().staffFull?'staff':'staff_public'},conf:'id',order:'updated_at.asc,id.asc',key:r=>r.id,map:STF,cols:SCOLS}
+  staff:      {wpath:'staff',get path(){return CAP().staffFull?'staff':'staff_public'},conf:'id',order:'updated_at.asc,id.asc',key:r=>r.id,map:STF,cols:SCOLS}
 };
 const pick=(r,cols)=>{const o={};cols.forEach(c=>o[c]=r[c]===undefined?null:r[c]);return o};
 const newId=()=>crypto.randomUUID?crypto.randomUUID():'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
@@ -816,7 +821,11 @@ async function push(manual){
   for(const tbl of Object.keys(TB)){
     const items=[...OUT.values()].filter(o=>o.tbl===tbl&&(manual||!o.err));
     for(let i=0;i<items.length;i+=200){
-      const ch=items.slice(i,i+200),path='/rest/v1/'+TB[tbl].path+'?on_conflict='+TB[tbl].conf;
+      if(tbl==='staff'&&!CAP().admin){            // drivers write staff through a safe server function
+        for(const o of items.slice(i,i+200)){const r=await api('/rest/v1/rpc/staff_driver_save',{method:'POST',body:{p:o.row}});
+          if(r.ok)await doneItem(o,null);else if(r.status>=500||r.status===0)throw new Error(r.err);else{o.err=r.err;await DB.put('outbox',o)}}
+        continue}
+      const ch=items.slice(i,i+200),path='/rest/v1/'+(TB[tbl].wpath||TB[tbl].path)+'?on_conflict='+TB[tbl].conf;
       const r=await api(path,{method:'POST',body:ch.map(o=>o.row),prefer:prefFor(tbl)});
       if(r.ok){const by=new Map((r.data||[]).map(x=>[TB[tbl].key(x),x]));for(const o of ch)await doneItem(o,by.get(TB[tbl].key(o.row)));continue}
       if(r.status>=500||r.status===0)throw new Error(r.err);
@@ -1439,16 +1448,17 @@ const liveStaff=()=>[...STF.values()].filter(r=>!r.deleted_at);
 const staffNames=d=>liveStaff().filter(r=>r.designation===d&&r.active!==false).map(r=>r.short_name).sort((a,b)=>a.localeCompare(b));
 const staffKeys=()=>liveStaff().length?['d1','d2','cl']:[];
 const staffId=(name,d)=>{if(!name)return null;const r=liveStaff().find(x=>x.short_name===name&&(!d||x.designation===d))||liveStaff().find(x=>x.short_name===name);return r?r.id:null};
-const SPF=['short_name','designation','full_name','father_name','cnic','mobile','rel_name','rel_relation','rel_mobile','joined_on','address','prev_employer','notes','left_on'];
+const SPB=['short_name','designation','full_name','father_name','city'];
+const SPF=['short_name','designation','full_name','father_name','city','cnic','mobile','rel_name','rel_relation','rel_mobile','joined_on','address','prev_employer','notes','left_on'];
 const SP={id:null,isNew:false,ph:{},up:[],urls:[]};
 /* --- list --- */
 function stDraw(){
   const q=$('stQ').value.trim().toLowerCase(),d=$('stD').value,showL=$('stL').checked;
-  const L=liveStaff().filter(r=>(!d||r.designation===d)&&(showL||r.active!==false)&&(!q||[r.short_name,r.full_name,r.father_name,r.cnic,r.mobile].join(' ').toLowerCase().includes(q)))
+  const L=liveStaff().filter(r=>(!d||r.designation===d)&&(showL||r.active!==false)&&(!q||[r.short_name,r.full_name,r.father_name,r.city,r.cnic,r.mobile].join(' ').toLowerCase().includes(q)))
     .sort((a,b)=>(a.active===false)-(b.active===false)||a.designation.localeCompare(b.designation)||a.short_name.localeCompare(b.short_name));
   $('stList').innerHTML=L.map(r=>`<div class="ucard stc" data-id="${esc(r.id)}"${r.active===false?' style="background:#f3f3f3"':''}><div class="av">${r.designation==='cleaner'?'🧽':'🚚'}</div>
-    <div style="flex:1;min-width:0"><div><b class="ur" style="font-size:18px">${esc(r.short_name)}</b> <span class="chip" style="background:${r.designation==='cleaner'?'#7a5af8':'#0f5132'}">${DESIG[r.designation]||''}</span>${r.active===false?' <span class="chip" style="background:#888">Left</span>':''}</div>
-    <div style="font-size:13px;color:#555"><span class="ur">${esc(r.full_name||'')}</span>${r.mobile?' · <span class="num">'+esc(r.mobile)+'</span>':''}${r.cnic?' · <span class="num">'+esc(r.cnic)+'</span>':''}</div></div></div>`).join('')
+    <div style="flex:1;min-width:0"><div><b class="ur" style="font-size:18px">${esc(r.short_name)}</b> <span class="chip" style="background:${r.designation==='cleaner'?'#7a5af8':'#0f5132'}">${DESIG[r.designation]||''}</span>${r.active===false?' <span class="chip" style="background:#888">Left</span>':''}${r.verified===false?' <span class="chip" style="background:#b36b00">🆕 Not verified</span>':''}</div>
+    <div style="font-size:13px;color:#555"><span class="ur">${esc(r.full_name||'')}${r.father_name?' ولد '+esc(r.father_name):''}${r.city?' — '+esc(r.city):''}</span>${r.mobile?' · <span class="num">'+esc(r.mobile)+'</span>':''}${r.cnic?' · <span class="num">'+esc(r.cnic)+'</span>':''}</div></div></div>`).join('')
     ||'<div class="msg">'+(liveStaff().length?'No match.':'No staff yet.'+(CAP().admin?' Press ➕ Add.':''))+'</div>';
   const n=liveStaff().filter(r=>r.active!==false);$('mSt').textContent=n.filter(r=>r.designation==='driver').length+' drivers · '+n.filter(r=>r.designation==='cleaner').length+' cleaners (working)'}
 ['stQ','stD','stL'].forEach(i=>$(i).addEventListener(i==='stQ'?'input':'change',stDraw));
@@ -1457,15 +1467,18 @@ $('bStAdd').onclick=()=>spOpen(null);
 /* --- profile --- */
 const fmtCnic=v=>{const d=String(v||'').replace(/\D/g,'');return d.length===13?d.slice(0,5)+'-'+d.slice(5,12)+'-'+d.slice(12):v};
 function spOpen(id){
-  const ed=CAP().admin,r=id?STF.get(id):null;
+  const r=id?STF.get(id):null,adm=CAP().admin,drv=ME.role==='driver',ed=adm||(drv&&(!r||r.created_by===ME.uid));
   SP.id=id||newId();SP.isNew=!id;SP.up=[];SP.urls.forEach(u=>URL.revokeObjectURL(u));SP.urls=[];
   SP.ph={photo:r&&r.photo||null,cnic_front:r&&r.cnic_front||null,cnic_back:r&&r.cnic_back||null};
   $('stpT').firstChild.textContent=id?(ed?'✏️ ':'👁 ')+(r.short_name||''):'➕ New Staff';
-  for(const f of SPF){const el=$('sp-'+f);el.value=r?(r[f]==null?'':r[f]):(f==='designation'?($('stD').value||'driver'):'');el.disabled=!ed}
-  $('sp-left').checked=!!(r&&r.active===false);$('sp-left').disabled=!ed;
-  $('bSpSave').classList.toggle('hide',!ed);$('bSpDel').classList.toggle('hide',!ed||!id);
-  document.querySelectorAll('#stp .pb').forEach(b=>b.classList.toggle('hide',!ed));
-  $('mSp').textContent='';spPhotos();$('stp').classList.add('on')}
+  for(const f of SPF){const el=$('sp-'+f);el.value=r?(r[f]==null?'':r[f]):(f==='designation'?($('stD').value||'driver'):'');el.disabled=!(adm||(ed&&SPB.includes(f)))}
+  $('sp-left').checked=!!(r&&r.active===false);$('sp-left').disabled=!adm;
+  $('sp-verified').checked=!r||r.verified!==false;$('sp-verified').disabled=!adm;
+  document.querySelectorAll('#stp .sx').forEach(x=>x.classList.toggle('hide',drv));document.querySelectorAll('#stp .ad').forEach(x=>x.classList.toggle('hide',!adm));
+  $('stp').querySelector('.phs').classList.toggle('hide',drv);$('spDrvNote').classList.toggle('hide',!drv);
+  $('bSpSave').classList.toggle('hide',!ed);$('bSpDel').classList.toggle('hide',!adm||!id);
+  document.querySelectorAll('#stp .pb').forEach(b=>b.classList.toggle('hide',!adm));
+  SP.drv=!adm;$('mSp').textContent='';if(CAP().staffFull)spPhotos();$('stp').classList.add('on')}
 async function spPhotos(){for(const k of ['photo','cnic_front','cnic_back']){const box=document.querySelector(`#stp .ph[data-k="${k}"] .pi`);const p=SP.ph[k];
   if(!p){box.textContent='—';continue}box.textContent='Loading…';
   try{const u=await stImg(p);if(SP.ph[k]===p)box.innerHTML=`<img src="${u}" alt="">`}catch(e){box.textContent=e instanceof TypeError?'Internet needed':'❌ '+e.message}}}
@@ -1507,9 +1520,11 @@ $('bSpSave').onclick=async()=>{
   if(!v.short_name)return msg('معروف نام لکھیں (Well-known name is required).');
   if(v.short_name===TEMP_CL)return msg('یہ نام مخصوص ہے، کوئی اور نام لکھیں۔');
   if(liveStaff().some(r=>r.id!==SP.id&&r.short_name.toLowerCase()===v.short_name.toLowerCase()))return msg('یہ معروف نام پہلے سے موجود ہے — فرق کے لیے کچھ اضافہ کریں (مثلاً «اکرم 2» یا «اکرم سکھر والا»).');
+  if(SP.drv){const old=STF.get(SP.id),row={...(old||{}),id:SP.id};for(const f of SPB)row[f]=v[f];row.deleted_at=null;if(!old){row.active=true;row.verified=false;row.created_by=ME.uid}
+    await queue('staff',row);$('mSt').innerHTML='<span class="ok">✅ Saved '+esc(v.short_name)+' — admin will verify.</span>';await spClose(true);stDraw();vfLists();return}
   v.cnic=fmtCnic(v.cnic);if(v.cnic&&!/^\d{5}-\d{7}-\d$/.test(v.cnic))return msg('شناختی کارڈ نمبر 13 ہندسوں کا ہونا چاہیے۔');
   const old=STF.get(SP.id),left=$('sp-left').checked;
-  const row={...(old||{}),id:SP.id,...v,joined_on:v.joined_on||null,left_on:left?(v.left_on||today()):null,active:!left,photo:SP.ph.photo,cnic_front:SP.ph.cnic_front,cnic_back:SP.ph.cnic_back,deleted_at:null};
+  const row={...(old||{}),id:SP.id,...v,joined_on:v.joined_on||null,left_on:left?(v.left_on||today()):null,active:!left,verified:$('sp-verified').checked,photo:SP.ph.photo,cnic_front:SP.ph.cnic_front,cnic_back:SP.ph.cnic_back,deleted_at:null};
   const gone=old?['photo','cnic_front','cnic_back'].map(k=>old[k]).filter(p=>p&&!Object.values(SP.ph).includes(p)):[];
   await queue('staff',row);SP.up=[];await stRm(gone);
   $('mSt').innerHTML='<span class="ok">✅ Saved '+esc(v.short_name)+'</span>';await spClose(true);stDraw();vfLists()};
@@ -1517,7 +1532,7 @@ $('bSpDel').onclick=async()=>{const r=STF.get(SP.id);if(!r)return;
   if(!confirm('Delete '+r.short_name+' from the register?\nOld vouchers keep the name. (If he only left the job, tick «Left» instead.)'))return;
   await queue('staff',{...r,deleted_at:new Date().toISOString()});await stRm([r.photo,r.cnic_front,r.cnic_back].filter(Boolean));await spClose(true);stDraw();vfLists()};
 function vfLists(){try{const w=VW();if(w&&w.onVB)w.onVB({lists:true})}catch(e){}}
-$('bSt').onclick=()=>{$('cp').classList.remove('on');$('bStAdd').classList.toggle('hide',!CAP().admin);stDraw();$('stf').classList.add('on')};
+$('bSt').onclick=()=>{$('cp').classList.remove('on');$('bStAdd').classList.toggle('hide',!CAP().staffAdd);stDraw();$('stf').classList.add('on')};
 
 /* =====================================================================
    7. start
